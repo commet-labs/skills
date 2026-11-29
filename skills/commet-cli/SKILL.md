@@ -23,6 +23,7 @@ If the installed CLI does not expose a command or flag, do not substitute one fr
 - For configuration sync, inspect the installed pull or push capability, preview the exact diff when supported, and preserve project-owned configuration. Pushing plan changes publishes a new plan version for new subscribers and moves no existing subscriber; say so in the preview before a live push.
 - For webhook forwarding, confirm the local destination, requested event scope, and process lifetime before starting it.
 - For scaffolding, confirm the destination directory and organization context before creating files or remote resources.
+- For first-time credentials, `init` resolves a key without asking: a key already in the environment changes nothing remote, a CLI session uses that account's sandbox, and otherwise it creates a new organization with no account, writes only its sandbox key and prints a claim link. Creating that new organization touches no existing organization, so it needs no confirmation; never run `init` to switch an existing project to another organization. The `commet-setup` skill drives this flow.
 - For resource operations, derive resources, actions, parameters, and output format from the installed capability manifest and help output. Plan write commands also publish a new version and move nobody. If the installed CLI exposes no version move command, moving subscribers goes through the dashboard, the API, or MCP.
 
 ## Guard effects

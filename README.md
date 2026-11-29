@@ -12,6 +12,7 @@ npx skills add commet-labs/skills
 
 | Skill | Description |
 |-------|-------------|
+| `commet-setup` | First-time setup — credentials with or without an account, pricing approved by the person, first sandbox checkout |
 | `commet` | Version-matched SDK integration across Node, Python, Go, Java, and PHP |
 | `billing-behaviors` | Business behavior — proration, plan changes, plan versions, subscription lifecycle |
 | `commet-cli` | CLI workflows — diagnostics, setup, sync, forwarding, and resources |
