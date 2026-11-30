@@ -6,6 +6,7 @@ Distribution repo for Commet agent skills. Install with:
 
 ## Skills
 
+- `skills/commet-setup/` — First-time setup: credentials with or without an account, approved pricing, first sandbox checkout (served at commet.co/SKILL.md)
 - `skills/commet/` — Core SDK integration (@commet/node, @commet/next, @commet/ai-sdk, @commet/better-auth)
 - `skills/billing-behaviors/` — Business logic rules for billing, proration, subscription changes, plan versions
 - `skills/commet-cli/` — CLI commands, project setup, template scaffolding
