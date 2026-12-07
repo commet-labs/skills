@@ -16,7 +16,7 @@ Use the installed SDK as the webhook contract. This skill defines the handling w
 
 Do not copy event unions, payload envelopes, headers, retry schedules, or callback names from this skill. If they are absent from the installed docs and types, report the missing contract instead of guessing.
 
-An endpoint receives only the event types it lists. A newly introduced event type, such as the plan version move events, reaches an existing endpoint only after it is added to that endpoint's list.
+An endpoint receives only the event types it lists. A newly introduced event type, such as the plan version move events, reaches an existing endpoint only after it is added to that endpoint's list, and only when the endpoint's API version (its own pin, else the organization's) is at least the version that introduced the event. An endpoint pinned to an older version never receives that event, even when it lists it. Check which API version introduced an event in the installed webhook reference before relying on it.
 
 ## Implement the endpoint
 

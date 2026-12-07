@@ -20,10 +20,11 @@ Do not use token field names, cost formulas, model identifiers, middleware optio
 
 1. Confirm which customer and billable feature own the usage.
 2. Confirm the product's configured consumption model and price source before writing tracking code. Do not silently convert between metered, credits, or balance behavior.
-3. Record usage only from the provider's final authoritative usage result. Preserve streaming behavior and the original model response.
-4. Use a caller-owned logical event identity and the installed contract's idempotency mechanism so retries cannot double charge.
-5. Define the expected application behavior when tracking fails. Do not silently claim billing succeeded when reporting failed.
-6. Keep pricing and margin policy in Commet configuration when the installed product documentation assigns ownership there; do not duplicate it in application code.
+3. Model-token usage (a model with input and output tokens) bills only on a plan feature priced with AI model pricing, which needs a margin and is normally on a balance plan. On a feature with fixed per-unit pricing the API rejects the event (`pricing_mode_mismatch`), and a model outside Commet's catalog is not found. Check the feature's pricing mode before choosing between model tokens and a plain usage value.
+4. Record usage only from the provider's final authoritative usage result. Preserve streaming behavior and the original model response.
+5. Use a caller-owned logical event identity and the installed contract's idempotency mechanism so retries cannot double charge. With `@commet/ai-sdk`, the wrapper takes no event identity, and an `idempotencyKey` passed to it is fixed for that wrapped model and sent with every call: the API keeps a key for 24 hours and does not bill a repeat, so a static key drops every later generation. Either omit it (the SDK generates one per request and reuses it across its own retries) or wrap the model per logical generation with a unique key. For a durable business identity, report usage directly from the final usage result with the SDK's usage call and its `eventId`.
+6. Define the expected application behavior when tracking fails. Do not silently claim billing succeeded when reporting failed. `@commet/ai-sdk` catches tracking errors and only logs a warning unless you pass `onTrackingError`, so a misconfigured feature bills nothing while the app keeps working. Always pass `onTrackingError` and surface or alert on the failure.
+7. Keep pricing and margin policy in Commet configuration when the installed product documentation assigns ownership there; do not duplicate it in application code.
 
 ## Guard effects
 
