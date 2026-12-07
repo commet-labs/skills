@@ -50,7 +50,7 @@ The root [plugin.json](plugin.json) describes this repository as an [Agent Plugi
 
 ## MCP connection
 
-The optional plugin bundle connects to `https://commet.co/mcp`, the endpoint in the [MCP guide](https://commet.co/docs/mcp-server). `https://commet.co/mcp/v2` serves the same server; an OAuth sign-in is valid only at the address where it was made, so sign in again after switching. Use the client's OAuth sign-in to select an organization, or configure an API key as documented in the [MCP guide](https://commet.co/docs/mcp-server). Installing skills with `npx skills add` does not connect to MCP.
+The optional plugin bundle connects to `https://commet.co/mcp/v2`, the current Commet MCP endpoint (`https://commet.co/mcp` is deprecated). Use the client's OAuth sign-in to select an organization, or configure an API key as documented in the [MCP guide](https://commet.co/docs/mcp-server). Installing skills with `npx skills add` does not connect to MCP.
 
 ## Prerequisites
 
