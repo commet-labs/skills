@@ -2,7 +2,7 @@
   "name": "commet",
   "displayName": "Commet",
   "description": "Skills and MCP server for the Commet billing platform \u2014 subscriptions, usage tracking, seats, feature gating, AI token billing, webhooks, and billing business rules.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "author": {

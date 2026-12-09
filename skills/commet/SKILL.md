@@ -49,9 +49,10 @@ Do not run `commet agents setup` merely because doctor reports stale rules. It w
 1. Trace the existing integration and preserve its language, framework, customer identity, API-version, and idempotency boundaries.
 2. Use only operations and fields present in the installed manifest, generated reference, and types.
 3. Prefer direct subscription and feature-access queries for authorization decisions. Use webhooks for asynchronous work, not as a replicated source of billing truth.
-4. Preserve caller-owned logical event identifiers and explicit idempotency keys where the installed documentation requires them.
-5. Handle the installed error contract and preserve the server request ID exactly for support correlation.
-6. Run the repository's formatter, typecheck or compile, tests, and a focused integration check proportional to the change.
+4. Handle an access check that Commet does not answer. Current SDKs return a fallback answer that allows access, with no plan or usage fields, instead of throwing; find it in the installed types, check for it before reading those fields, and confirm with the user that allowing access during an outage fits the product.
+5. Preserve caller-owned logical event identifiers and explicit idempotency keys where the installed documentation requires them.
+6. Handle the installed error contract and preserve the server request ID exactly for support correlation.
+7. Run the repository's formatter, typecheck or compile, tests, and a focused integration check proportional to the change.
 
 ## Guard effects
 
