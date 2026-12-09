@@ -14,20 +14,21 @@ A subscription persists the selected price identity and renews at the amount its
 
 ## Offers
 
-An Offer is an independent reusable sequence of phases:
+An Offer is an independent, reusable, discount-only sequence of phases:
 
-- free trial, measured in days, only as the first phase;
 - percentage discount;
 - amount off with explicit currency amounts;
 - fixed price with explicit currency amounts. A zero fixed price is a free cycle.
 
+An Offer cannot contain a free trial: creating or updating an Offer with a `free_trial` phase is rejected. Trials belong to the plan price (trial days and whether the trial requires a payment method), and a subscription can override them; see [subscriptions-and-plan-changes.md](subscriptions-and-plan-changes.md). An accepted Offer Application can still show a `free_trial` phase, as a snapshot of the price's trial.
+
 Non-final discount phases have a bounded number of cycles. The final phase may be indefinite, in which case the customer never returns to the normal price.
 
-The Offer does not contain a purpose or price association. Attach a compatible Offer to one base price for automatic introductory selection, pass `offerId` for direct Promotional selection, reference it from a Promo Code, or distribute it to eligible card BINs through a Card Promotion on Enterprise organizations. Commet does not assign Offer or plan experiment variants; the caller chooses them, and sells a plan experiment with `planCode: "<plan>:<code>"`. An introductory placement accepts at most a leading free trial and one bounded `percentage` or `amount_off` phase.
+The Offer does not contain a purpose or price association. It can carry two optional limits: the plans (`planIds`) and the billing interval it applies to. A limited Offer is refused on a subscription outside its limit, whether it comes from `offerId`, a plan change, a promo code, or a Card Promotion, and an applied limited Offer ends when the customer changes to a plan or interval outside it. A limit added later reaches existing applications at their next plan or interval change. Attach a compatible Offer to one base price for automatic introductory selection, pass `offerId` for direct Promotional selection, reference it from a Promo Code, or distribute it to eligible card BINs through a Card Promotion on Enterprise organizations. Commet does not assign Offer or plan experiment variants; the caller chooses them, and sells a plan experiment with `planCode: "<plan>:<code>"`. An introductory placement accepts exactly one bounded `percentage` or `amount_off` phase; it cannot use `fixed_price` or an open-ended discount. An Offer can also be applied to, or removed from, an existing subscription directly.
 
 Accepted offer terms are snapshotted in an Offer Application for billing and audit. Updating or archiving the catalog Offer does not rewrite an existing application. The plan price itself comes from the subscription's plan version, not from the Offer Application.
 
-Promo codes reference an Offer instead of owning separate discount economics. A compatible code Offer has at least one discount phase, optionally preceded by a free trial; a trial-only Offer cannot back a promo code. A code that resolves to a zero first charge saves the payment method and activates without charging. Checkout resolves one active selection source.
+Promo codes reference an Offer instead of owning separate discount economics. A compatible code Offer has at least one phase, and every phase except the last has a bounded number of cycles. A code that resolves to a zero first charge saves the payment method and activates without charging. Checkout resolves one active selection source.
 
 ## Add-ons
 
