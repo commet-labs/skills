@@ -2,7 +2,7 @@
 
 ## Versions
 
-A plan points at its current version, and every subscription is pinned to one complete published version of its plan: prices per interval and country, trials, features and allowances, consumption rules, and the add-ons and credit packs it sells with their prices. Renewal, trial conversion, activation, feature access, purchases, and the customer portal read the subscription's own version. Published versions never change. Plan name, description, and visibility are not versioned and apply at once.
+A plan points at its current version, and every subscription is pinned to one complete published version of its plan: prices per interval and country, trials, features and allowances, consumption rules, the add-ons it sells with their prices, and its price per credit for credit purchases. Renewal, trial conversion, activation, feature access, purchases, and the customer portal read the subscription's own version. Published versions never change. Plan name, description, and visibility are not versioned and apply at once.
 
 Every plan edit publishes a new version and moves no existing subscription, whether it comes from the dashboard, the API, MCP, or the CLI. Existing subscriptions keep their version's prices, features, and extras until the merchant moves them. Commet never schedules a move on its own. An unpaid checkout is not a subscriber yet and follows the latest version of what was requested; see [New subscriptions](#new-subscriptions).
 
@@ -69,9 +69,9 @@ A change to another plan, now or at that renewal, including a scheduled downgrad
 
 Reactivating a canceled subscription returns it on the latest version of what was bought: the plan's current version when bought with the plan code, the experiment's latest version when bought with an experiment code while the experiment runs, and the same version when bought with `planVersionId`. After the experiment is made current or archived, a subscription bought with its code returns on the plan's current version. Active add-ons that version does not sell are deactivated, and a version that does not sell the subscription's currency in its country refuses the reactivation with `missing_regional_price`. A `past_due` subscription that recovers stays on its version.
 
-## Add-ons and credit packs
+## Add-ons and credit purchases
 
-Each add-on and credit pack has a plan scope, `planIds`, where an empty list means every plan. Each plan version sells its own set of extras at its own prices, per country. Activation, renewal lines, credit purchases, and the portal use the subscription's version. An existing subscription cannot activate an add-on or buy a credit pack that only a newer version sells until it moves to that version.
+Each add-on has a plan scope, `planIds`, where an empty list means every plan. Each plan version sells its own set of add-ons at its own prices, per country, and sets its own price per credit. Activation, renewal lines, credit purchases, and the portal use the subscription's version. An existing subscription cannot activate an add-on that only a newer version sells until it moves to that version.
 
 ## Reading versions and events
 
