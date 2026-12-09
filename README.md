@@ -20,6 +20,7 @@ npx skills add commet-labs/skills
 | `ai-billing` | AI usage billing — measurement, configuration, idempotency, and verification |
 | `migrate-commet-v7-to-v8` | Repository-aware migration from SDK v7 to the direct-response v8 contract |
 | `migrate-commet-v8-to-v9` | Repository-aware migration to independent Offers and top-level Markets |
+| `migrate-credit-packs` | Credit packs to a price per credit, minimum and volume prices, with subscribers moved and pack code replaced |
 
 ## Install a single skill
 
@@ -32,6 +33,7 @@ npx skills add commet-labs/skills --skill commet-webhooks
 npx skills add commet-labs/skills --skill ai-billing
 npx skills add commet-labs/skills --skill migrate-commet-v7-to-v8
 npx skills add commet-labs/skills --skill migrate-commet-v8-to-v9
+npx skills add commet-labs/skills --skill migrate-credit-packs
 ```
 
 `commet` follows the current stable contract. Versioned migration skills remain scoped to one major boundary and are linked from the matching API changelog.
