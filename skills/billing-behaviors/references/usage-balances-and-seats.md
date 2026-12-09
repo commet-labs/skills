@@ -16,7 +16,7 @@ Use `featureAccess.get()` for current feature state. Use `usage.check()` before 
 
 - Credits reset `planCredits` and preserve `purchasedCredits`.
 - Balance renewal resets `currentBalance`; top-ups are part of the amount replaced by that reset.
-- Credit-pack fulfillment increments `purchasedCredits`.
+- A credit purchase increments `purchasedCredits`.
 - Balance top-up increments `currentBalance`.
 - Cancellation has no special balance mutation.
 - Plan-change fulfillment resets the model-owned allocation to the new plan.
