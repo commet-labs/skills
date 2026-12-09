@@ -14,7 +14,7 @@ npx skills add commet-labs/skills
 |-------|-------------|
 | `commet-setup` | First-time setup — credentials with or without an account, pricing approved by the person, first sandbox checkout |
 | `commet` | Version-matched SDK integration across Node, Python, Go, Java, and PHP |
-| `billing-behaviors` | Business behavior — proration, plan changes, plan versions, subscription lifecycle |
+| `billing-behaviors` | Business behavior — proration, plan changes, plan versions, subscription lifecycle, dunning, credits and balance |
 | `commet-cli` | CLI workflows — diagnostics, setup, sync, forwarding, and resources |
 | `commet-webhooks` | Webhook workflow — contract discovery, verification, idempotency, and handling |
 | `ai-billing` | AI usage billing — measurement, configuration, idempotency, and verification |
@@ -24,7 +24,11 @@ npx skills add commet-labs/skills
 ## Install a single skill
 
 ```bash
+npx skills add commet-labs/skills --skill commet-setup
 npx skills add commet-labs/skills --skill commet
+npx skills add commet-labs/skills --skill billing-behaviors
+npx skills add commet-labs/skills --skill commet-cli
+npx skills add commet-labs/skills --skill commet-webhooks
 npx skills add commet-labs/skills --skill ai-billing
 npx skills add commet-labs/skills --skill migrate-commet-v7-to-v8
 npx skills add commet-labs/skills --skill migrate-commet-v8-to-v9
@@ -46,7 +50,7 @@ The root [plugin.json](plugin.json) describes this repository as an [Agent Plugi
 
 ## MCP connection
 
-The optional plugin bundle connects to `https://commet.co/mcp/v2`. Use the client's OAuth sign-in to select an organization, or configure an API key as documented in the [MCP guide](https://commet.co/docs/mcp-server). Installing skills with `npx skills add` does not connect to MCP.
+The optional plugin bundle connects to `https://commet.co/mcp`, the endpoint in the [MCP guide](https://commet.co/docs/mcp-server). `https://commet.co/mcp/v2` is deprecated; if you used it, switch to `/mcp` and sign in again, because an OAuth sign-in is valid only at the address where it was made. Use the client's OAuth sign-in to select an organization, or configure an API key as documented in the [MCP guide](https://commet.co/docs/mcp-server). Installing skills with `npx skills add` does not connect to MCP.
 
 ## Prerequisites
 

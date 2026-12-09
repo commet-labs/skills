@@ -65,6 +65,24 @@ for (const name of names) {
   );
 }
 
+const pluginManifestPaths = [
+  "plugin.json",
+  ".claude-plugin/plugin.json",
+  ".codex-plugin/plugin.json",
+  ".cursor-plugin/plugin.json",
+];
+const pluginVersions = new Set(
+  pluginManifestPaths.map(
+    (manifestPath) =>
+      JSON.parse(readFileSync(join(repositoryRoot, manifestPath), "utf8"))
+        .version,
+  ),
+);
+assert(
+  pluginVersions.size === 1,
+  `Plugin manifests declare different versions: ${[...pluginVersions].join(", ")}`,
+);
+
 console.log(JSON.stringify({ skills: manifests }, null, 2));
 
 function parseFrontmatter(markdown, skillPath) {

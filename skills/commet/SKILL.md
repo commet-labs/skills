@@ -49,9 +49,10 @@ Do not run `commet agents setup` merely because doctor reports stale rules. It w
 1. Trace the existing integration and preserve its language, framework, customer identity, API-version, and idempotency boundaries.
 2. Use only operations and fields present in the installed manifest, generated reference, and types.
 3. Prefer direct subscription and feature-access queries for authorization decisions. Use webhooks for asynchronous work, not as a replicated source of billing truth.
-4. Preserve caller-owned logical event identifiers and explicit idempotency keys where the installed documentation requires them.
-5. Handle the installed error contract and preserve the server request ID exactly for support correlation.
-6. Run the repository's formatter, typecheck or compile, tests, and a focused integration check proportional to the change.
+4. Handle an access check that Commet does not answer. Current SDKs return a fallback answer that allows access, with no plan or usage fields, instead of throwing; find it in the installed types, check for it before reading those fields, and confirm with the user that allowing access during an outage fits the product.
+5. Preserve caller-owned logical event identifiers and explicit idempotency keys where the installed documentation requires them.
+6. Handle the installed error contract and preserve the server request ID exactly for support correlation.
+7. Run the repository's formatter, typecheck or compile, tests, and a focused integration check proportional to the change.
 
 ## Guard effects
 
@@ -60,10 +61,10 @@ Repository inspection, code edits, builds, and local tests do not require remote
 Before a remote effect:
 
 1. Name the exact organization and whether it is `sandbox` or `live`.
-2. In Node projects where doctor is available, require a passing `PROJECT_CONTEXT_VALID` check and use its evidence.
-3. Otherwise, require the organization and mode from explicit project configuration or the user; never infer mode from an API-key prefix.
+2. In Node projects where doctor reports a project-context check, require a passing `PROJECT_CONTEXT_VALID` and use its evidence. Doctor reports it only when the project has `.commet/config.json`; a project that only has an API key has none.
+3. Otherwise, require the organization and mode from explicit project configuration or the user. An API key whose prefix says `live` (`ck_live_…`, `rk_live_…`) is a live key, so treat any effect through it as live; a `sandbox` prefix still does not name the organization.
 4. State the target before executing. Do not perform a live write unless the user's request explicitly authorizes that effect.
 5. Prefer a documented dry run or sandbox verification when available. Do not invent flags or remote behavior that the installed documentation does not expose.
-6. A plan edit publishes a new plan version and does not reach existing subscribers. Before editing a plan or moving subscribers, ask whether existing subscribers stay on their version, move at their next renewal, or move now, and preview the move; the `billing-behaviors` skill describes the rules.
+6. A plan edit to versioned terms (prices, trials, features and allowances, consumption rules, the extras the plan sells) publishes a new plan version and does not reach existing subscribers. Exceptions: name, description, and visibility change at once for everyone; an edited Market price reaches the subscribers who pay it at their next renewal; and publishing a draft with a move moves subscribers. Before editing a plan or moving subscribers, ask whether existing subscribers stay on their version, move at their next renewal, or move now, and preview the move; the `billing-behaviors` skill describes the rules.
 
 Never expose API keys, webhook secrets, authorization tokens, or full environment values in output, patches, logs, or tests.

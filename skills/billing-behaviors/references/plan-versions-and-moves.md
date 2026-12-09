@@ -2,7 +2,7 @@
 
 ## Versions
 
-A plan points at its current version, and every subscription is pinned to one complete published version of its plan: prices per interval and country, trials, features and allowances, consumption rules, the add-ons it sells with their prices, and its price per credit for credit purchases. Renewal, trial conversion, activation, feature access, purchases, and the customer portal read the subscription's own version. Published versions never change. Plan name, description, and visibility are not versioned and apply at once.
+A plan points at its current version, and every subscription is pinned to one complete published version of its plan: prices per interval and country, trials, features and allowances, consumption rules, and the add-ons and credit packs it sells with their prices. Renewal, trial conversion, activation, feature access, purchases, and the customer portal read the subscription's own version. Published versions never change. Plan name, description, and visibility are not versioned and apply at once.
 
 Every plan edit publishes a new version and moves no existing subscription, whether it comes from the dashboard, the API, MCP, or the CLI. Existing subscriptions keep their version's prices, features, and extras until the merchant moves them. Commet never schedules a move on its own. An unpaid checkout is not a subscriber yet and follows the latest version of what was requested; see [New subscriptions](#new-subscriptions).
 
@@ -41,7 +41,8 @@ Every move follows the same rules:
 - Only `active`, `trialing`, and `past_due` subscriptions move. A plan move leaves out the subscriptions that cannot move by status, such as `paused` ones, and listed subscriptions already on the destination.
 - A one-time subscription never renews, so it moves only now. A version change at the end of the period is refused with `invalid_subscription_status` (409), and a plan move at renewal leaves it out.
 - A move goes only to a newer version. A subscription on a running experiment moves only to a later version of that experiment. Moving back to an older version is refused.
-- A move never changes currency or the price the subscription pays. A destination that does not sell that price and interval, or that currency in the subscriber's country, is refused.
+- A move keeps the subscription's currency and the price it pays by default. A destination that does not sell that price and interval, or that currency in the subscriber's country, is refused, unless the move asks for USD.
+- A move can ask for USD (`currency: "usd"` on a version change, a plan move, a draft publish, or an experiment archive). When the destination does not sell the subscriber's currency in its country, the subscriber then pays the version's USD price for its country from its next renewal, and the whole move waits for that renewal, even a move `now`. Moving to USD is refused while something holds the currency: a dLocal payment method, customer credit, a balance plan, a fixed-amount discount, a prepaid period, or a scheduled pause.
 - A free version moves only to a free version, and a paid version only to a paid version.
 - A move never prorates. A move `now` deducts usage already tracked, then changes features, limits, and included credits or balance at once, and the price from the next renewal. A move at the end of the period leaves the current period untouched, including balance, usage checks, features, and access, and changes everything at renewal.
 - A subscription that does not fit the destination is refused with the reason, such as an active add-on the destination does not sell or more seats than its limit.
@@ -60,7 +61,7 @@ A move at the end of the period waits for the subscription's next renewal, and `
 
 At renewal the move is checked again. If it still fits, the new period is invoiced on the destination version, with one `subscription.version_changed`. If the subscription no longer fits, the move is canceled with its reason, `subscription.version_change_canceled` is sent, and the subscription renews on its version and appears in Needs a change, so the merchant can resolve it with a change or keep it on its version.
 
-A subscription that ends before that renewal ends on its version, and its move stops waiting: `scheduledVersionChange` becomes `null` and no version event is sent. This applies to a cancellation at period or trial end, exhausted dunning, the suspension of the organization, and an immediate cancellation. While a cancellation or downgrade is only scheduled, the move stays visible with its date, and revoking the cancellation lets it apply at renewal.
+A subscription that ends before that renewal ends on its version, and its move stops waiting: `scheduledVersionChange` becomes `null` and no version event is sent. This applies to a cancellation at period or trial end, exhausted dunning without a default plan, the suspension of the organization, and an immediate cancellation. While a cancellation or downgrade is only scheduled, the move stays visible with its date, and revoking the cancellation lets it apply at renewal.
 
 A change to another plan, now or at that renewal, including a scheduled downgrade or a cancellation into the plan group's default plan, lands on that plan's current version, drops the move, and sends no `subscription.version_changed`.
 
@@ -68,9 +69,9 @@ A change to another plan, now or at that renewal, including a scheduled downgrad
 
 Reactivating a canceled subscription returns it on the latest version of what was bought: the plan's current version when bought with the plan code, the experiment's latest version when bought with an experiment code while the experiment runs, and the same version when bought with `planVersionId`. After the experiment is made current or archived, a subscription bought with its code returns on the plan's current version. Active add-ons that version does not sell are deactivated, and a version that does not sell the subscription's currency in its country refuses the reactivation with `missing_regional_price`. A `past_due` subscription that recovers stays on its version.
 
-## Add-ons and credit purchases
+## Add-ons and credit packs
 
-Each add-on has a plan scope, `planIds`, where an empty list means every plan. Each plan version sells its own set of add-ons at its own prices, per country, and sets its own price per credit. Activation, renewal lines, credit purchases, and the portal use the subscription's version. An existing subscription cannot activate an add-on that only a newer version sells until it moves to that version.
+Each add-on and credit pack has a plan scope, `planIds`, where an empty list means every plan. Each plan version sells its own set of extras at its own prices, per country. Activation, renewal lines, credit purchases, and the portal use the subscription's version. An existing subscription cannot activate an add-on or buy a credit pack that only a newer version sells until it moves to that version.
 
 ## Reading versions and events
 
