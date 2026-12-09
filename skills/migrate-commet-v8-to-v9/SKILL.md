@@ -1,6 +1,6 @@
 ---
 name: migrate-commet-v8-to-v9
-description: Migrate a Commet integration from SDK v8 and API 2026-07-24 to SDK v9 and API 2026-07-31 across Node, Python, Go, Java, or PHP. Use the versioned changelog and target SDK's installed documentation as the contract while preserving Offer and Market selection behavior.
+description: Migrate a Commet integration from SDK v8 and API 2026-07-24 to SDK v9 across Node, Python, Go, Java, or PHP. Current v9 releases pin API 2026-08-27; the Offer and Market boundary is 2026-07-31. Use the versioned changelog and target SDK's installed documentation as the contract while preserving Offer and Market selection behavior.
 ---
 
 # Migrate Commet v8 to v9
@@ -9,6 +9,8 @@ Use the versioned changelog as the boundary definition:
 https://commet.co/changelog/independent-offers-and-markets
 
 This skill sequences the migration. It does not duplicate the changelog's method, field, route, CLI, or response inventory.
+
+The changelog covers the 2026-07-31 boundary, where SDK v9.0.0 started. Current v9 releases pin API 2026-08-27 and changed more after the changelog; step 3 lists those changes. The installed SDK's `docs/manifest.json` names the API version it pins.
 
 ## 1. Confirm the boundary
 
@@ -22,7 +24,7 @@ Upgrade only the active language SDK to its v9 major using that ecosystem's pack
 
 When Node is present, run `commet doctor --output agent` after installing and resolve failed package, documentation, compatibility, API-version, or project-context checks.
 
-Read the versioned changelog for the complete source-to-target differences. Do not preserve removed v8 namespaces, request fields, routes, or response fields through handwritten aliases; the versioned server contract owns compatibility for clients that remain pinned.
+Read the versioned changelog for the Offer and Market differences, and the installed target documentation for everything after them. Do not preserve removed v8 namespaces, request fields, routes, or response fields through handwritten aliases; the versioned server contract owns compatibility for clients that remain pinned.
 
 ## 3. Migrate one concern at a time
 
@@ -33,6 +35,17 @@ Read the versioned changelog for the complete source-to-target differences. Do n
 5. Compile or typecheck after each coherent concern so target-SDK errors drive the remaining work.
 
 Do not change Offer strategy, pricing, or customer eligibility merely because the target contract supports another model.
+
+Offers no longer accept trials. The API rejects an Offer create or update that has a `free_trial` phase, on every API version, and `@commet/node` 9.8.0 removed the phase type. The changelog still shows Offers with a `free_trial` phase; do not copy that. When the project's Offer, or its legacy introductory offer, has a trial, move the trial to the plan price (trial days, and whether the trial requires a payment method; a subscription can override the days or skip the trial) and keep only discount phases in the Offer.
+
+Later v9 releases, and the API 2026-08-27 they pin, also changed contracts that the changelog does not list. Check the project for each one:
+
+- **Paused subscriptions.** Subscriptions can be `paused` and invoices can have the `resume` type. `paused` grants no feature access. Exhaustive switches on subscription status or invoice type must handle the new values.
+- **Invoice status.** `invoices.updateStatus` is deprecated: the API answers `410` and never changes the invoice. Replace each call with reactivating the past-due subscription or sending the customer a recovery link; an invoice is paid when its charge settles.
+- **Plan grants.** `customers.createPlanGrant` takes `subscriptionId` instead of `billingInterval`, and plan grants add no invoice line.
+- **Webhooks.** An endpoint receives an event only when its API version (its own pin, else the organization's) is at least the version that introduced that event. An endpoint left on 2026-07-24 never receives the plan grant or pause events, and one on 2026-07-31 never receives the pause events, even when it lists them.
+
+If the integration must stay on API 2026-07-31, pin that version explicitly and say so in the result.
 
 ## 4. Guard remote verification
 

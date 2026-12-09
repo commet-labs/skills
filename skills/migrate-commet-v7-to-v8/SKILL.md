@@ -18,11 +18,20 @@ Confirm that the active integration is on the v7 to v8 boundary. If it is older,
 
 ## 2. Install and read the target contract
 
-Upgrade only the active language SDK to its v8 major using that ecosystem's package manager. Resolve `docs/manifest.json` from the installed target artifact, read its entrypoint, and use its generated reference and types for every replacement.
+Upgrade only the active language SDK to its v8 major using that ecosystem's package manager. Upgrade Node integration packages (`@commet/next`, `@commet/ai-sdk`, `@commet/better-auth`) only to releases whose installed peer ranges support the selected `@commet/node` v8 version; their current releases require `@commet/node` v9, so installing them at latest conflicts with v8. Resolve `docs/manifest.json` from the installed target artifact, read its entrypoint, and use its generated reference and types for every replacement.
 
 When Node is present, run `commet doctor --output agent` after installing and resolve failed package, documentation, compatibility, API-version, or project-context checks.
 
-Read the versioned changelog for the complete source-to-target differences. Do not recreate removed v7 methods, response wrappers, routes, or aliases by hand; the versioned server contract owns compatibility for clients that remain pinned.
+Read the versioned changelog and the target SDK's installed documentation together; the changelog is not a complete inventory. The 2026-07-24 boundary also changes these shapes, which matter for raw REST calls and webhook handlers:
+
+- seat balances come wrapped under `balances`;
+- error responses no longer carry a `success` flag;
+- payout verification reports `outcome` instead of `alreadyExists`;
+- the feature state in `customer.state_changed` is a discriminated union;
+- raw calls to the old portal, seat removal, and quota removal routes stop working after this boundary: the current routes are `POST /portal/sessions`, `POST /seats/remove`, and `POST /usage/quota/remove`;
+- reactivation returns the subscription ID, the invoice ID, and a payment `status` instead of a retry flag.
+
+Offers never accept trials on this contract either: the API rejects a `free_trial` phase, although the changelog's Offer table says an introductory Offer has an optional free trial. Put a trial on the plan price instead. Do not recreate removed v7 methods, response wrappers, routes, or aliases by hand; the versioned server contract owns compatibility for clients that remain pinned.
 
 ## 3. Migrate one concern at a time
 
