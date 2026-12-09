@@ -14,6 +14,7 @@ Distribution repo for Commet agent skills. Install with:
 - `skills/ai-billing/` — AI token billing, balance model, cost tracking with margins
 - `skills/migrate-commet-v7-to-v8/` — Repository-aware SDK v7 to v8 migration checklist
 - `skills/migrate-commet-v8-to-v9/` — Repository-aware SDK v8 to v9 migration checklist: independent Offers and Markets, then the later v9 contract
+- `skills/migrate-credit-packs/` — Credit packs to buying credits by quantity: price per credit, minimum and volume prices on a new plan version, subscribers moved, pack code replaced
 
 ## Version policy
 
