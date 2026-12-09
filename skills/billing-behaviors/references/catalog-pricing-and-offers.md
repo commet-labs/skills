@@ -32,7 +32,7 @@ Promo codes reference an Offer instead of owning separate discount economics. A 
 
 ## Add-ons
 
-Add-ons and credit packs are sold per plan version. Each has a plan scope, `planIds`, where an empty list means every plan, and each version sells its own set at its own prices, per country. Activation, renewal lines, and credit purchases use the subscription's version; an add-on or pack that only a newer version sells is refused until the subscription moves to that version.
+Add-ons are sold per plan version. Each has a plan scope, `planIds`, where an empty list means every plan, and each version sells its own set at its own prices, per country. Activation and renewal lines use the subscription's version; an add-on that only a newer version sells is refused until the subscription moves to that version. Credits are bought by quantity at the price per credit of the subscription's version.
 
 An add-on is compatible when its consumption model is `boolean` or matches the plan's consumption model. Mid-period activation charges a prorated amount of the version's price and grants the feature after successful payment. Deactivation marks it inactive without refunding the current period and revokes a boolean add-on's access unless the plan or a plan grant also provides it.
 
