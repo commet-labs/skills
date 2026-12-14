@@ -18,9 +18,10 @@ When Commet cannot reach its database, usage checks, feature access, the active 
 
 ## Resets and purchases
 
-Credits and balance each have a plan part, spent first, and a purchased part (credit purchases, top-ups, auto top-ups, and manual adjustments). The purchased part is kept until the subscription ends.
+Credits and balance each have a plan part, spent first, and a purchased part (credit purchases, top-ups, auto top-ups, and manual adjustments). The purchased part is kept until the subscription ends, unless the plan sets a purchase expiry.
 
 - A reset replaces only the plan part: `planCredits` for credits, `currentBalance` for balance. `purchasedCredits` and `purchasedBalance` survive every reset.
+- A plan's `purchaseExpiry` (1 to 120 months; `null`, the default, means never) makes each credit purchase, top-up, automatic top-up and positive manual adjustment expire that long after it was added; a purchase on a day the expiry month lacks expires on that month's last day. Usage spends the plan part first, then dated purchases soonest-expiring first, then undated ones. Whatever is left on the date is removed and `credits.purchase_expired` or `balance.purchase_expired` fires. The part of a top-up that pays overage debt never expires. Each purchase keeps the term of the plan version it was made under: changing the term or moving the subscription keeps existing dates. The subscription's `credits.nextExpiration` / `balance.nextExpiration` gives the next amount to expire and its date.
 - The plan decides what happens to unused plan credits or plan balance at reset (`unusedPlanCredits` / `unusedPlanBalance`): they expire (the default) or roll over, capped by `maxPlanCredits` / `maxPlanBalance`. Never state that a plan part never rolls over without reading the plan.
 - An unlimited plan part (`unlimitedPlanCredits` / `unlimitedPlanBalance`) is never spent by usage; only a spend limit caps it.
 - `planCreditLimit` / `planBalanceLimit` cap how much of the plan part a subscription spends per day or per week.
