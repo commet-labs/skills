@@ -17,7 +17,7 @@ In Node projects, run `commet doctor --output agent` before integration changes 
 
 - [subscriptions-and-plan-changes.md](references/subscriptions-and-plan-changes.md) — lifecycle, access, trials, introductory eligibility, Offer carry-over, changes, cancellation into the plan group's default plan, reactivation, pause, prepaid periods, and plan grants.
 - [billing-and-dunning.md](references/billing-and-dunning.md) — billing periods, invoice composition, discounts, customer credits, and the configurable retry window.
-- [usage-balances-and-seats.md](references/usage-balances-and-seats.md) — consumption models, plan and purchased parts, resets and rollover, unlimited parts and spend limits, packs, top-ups, auto top-up, volume prices, access answers during an outage, quota, and seat true-up.
+- [usage-balances-and-seats.md](references/usage-balances-and-seats.md) — consumption models, plan and purchased parts, resets and rollover, unlimited parts and spend limits, credit purchases, top-ups, auto top-up, volume prices, access answers during an outage, quota, and seat true-up.
 - [catalog-pricing-and-offers.md](references/catalog-pricing-and-offers.md) — plans, regional pricing by currency and country, Markets, selectable variants, discount-only Offers and their plan or interval limits, promo codes, add-ons, and archive behavior.
 - [plan-versions-and-moves.md](references/plan-versions-and-moves.md) — plan versions, plan edits, experiments, unpaid checkouts, moving subscribers between versions now or at renewal, moves that switch the subscriber to USD, reactivation, extras sold per version, and the version-change events.
 

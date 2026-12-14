@@ -18,13 +18,13 @@ When Commet cannot reach its database, usage checks, feature access, the active 
 
 ## Resets and purchases
 
-Credits and balance each have a plan part, spent first, and a purchased part (credit packs, top-ups, auto top-ups, and manual adjustments). The purchased part is kept until the subscription ends.
+Credits and balance each have a plan part, spent first, and a purchased part (credit purchases, top-ups, auto top-ups, and manual adjustments). The purchased part is kept until the subscription ends.
 
 - A reset replaces only the plan part: `planCredits` for credits, `currentBalance` for balance. `purchasedCredits` and `purchasedBalance` survive every reset.
 - The plan decides what happens to unused plan credits or plan balance at reset (`unusedPlanCredits` / `unusedPlanBalance`): they expire (the default) or roll over, capped by `maxPlanCredits` / `maxPlanBalance`. Never state that a plan part never rolls over without reading the plan.
 - An unlimited plan part (`unlimitedPlanCredits` / `unlimitedPlanBalance`) is never spent by usage; only a spend limit caps it.
 - `planCreditLimit` / `planBalanceLimit` cap how much of the plan part a subscription spends per day or per week.
-- Credit-pack fulfillment and balance top-ups add to the purchased part, after first paying back any debt on the plan part.
+- Credit purchases and balance top-ups add to the purchased part, after first paying back any debt on the plan part.
 - Auto top-up can buy credits or balance automatically when the remaining amount runs low; it is configured per subscription.
 - Volume prices lower the price of larger purchases. A credit purchase or balance top-up that reaches a volume price pays that price on the whole purchase, the highest one it reaches when there are several; a discounted top-up still adds its full amount to the purchased balance. They apply to every way of buying (API, Customer Portal, checkout, and auto top-up), are terms of the plan version like the price per credit, and never change credit overage, which stays at the plan's price per credit.
 - Cancellation has no special balance mutation.
