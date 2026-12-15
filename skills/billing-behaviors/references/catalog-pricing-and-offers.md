@@ -4,13 +4,13 @@
 
 Paid plans have one or more public plan-price resources. Free plans have no price row. Hiding a plan controls discovery; archiving it does not automatically cancel or migrate subscriptions.
 
-Regional pricing sets the currency and prices each country pays. Configuring a local currency for a plan applies its prices and overage values to every supported country that uses that currency, derived from an exchange rate or fixed. A plan version can also price countries one by one, each with its own currency, USD included outside the United States, and each price set by hand or following the USD base at the country's rate. Markets, available to Enterprise organizations, map reusable, non-overlapping country groups to explicit price and currency overrides. A non-USD Market price requires the plan's regional pricing for that currency first.
+Regional pricing sets the currency and prices each country pays. Configuring a local currency for a plan applies its prices and overage values to every supported country that uses that currency, derived from an exchange rate or fixed. A plan version can also price countries one by one, each with its own currency, USD included outside the United States, and each price set by hand or following the USD base at the country's rate.
 
-The request country at checkout selects the price: a Market override first, then the plan version's price for that country, then the base USD price. The billing address is tax and payer data and never selects pricing. Server-to-server subscription creation has no request country, so the currency is decided when the buyer opens checkout.
+Checkout uses the plan version's price for the request country. If the version has no price for that country, checkout uses the base USD price. The billing address is tax and payer data and never selects pricing. Server-to-server subscription creation has no request country, so the currency is decided when the buyer opens checkout.
 
-A price variant points to one base price through `inheritsFromPriceId` and overrides selected markets. Every unselected market inherits the base price. A caller selects a variant with `priceId`; omitting `priceId` keeps default-price resolution.
+Pass `priceId` to select a plan price. Omit it to use the default price.
 
-A subscription persists the selected price identity and renews at the amount its plan version sells for it. Plan edits publish a new version and do not reach existing subscriptions until they are moved, while an unpaid checkout follows the latest version of what was requested; see [plan-versions-and-moves.md](plan-versions-and-moves.md). Market overrides are not versioned, so an edited Market price reaches its subscribers at renewal. Archiving a price hides it from new selection while existing subscriptions continue using it. A referenced market group cannot be deleted.
+A subscription persists the selected price identity and renews at the amount its plan version sells for it. Plan edits publish a new version and do not reach existing subscriptions until they are moved, while an unpaid checkout follows the latest version of what was requested; see [plan-versions-and-moves.md](plan-versions-and-moves.md). Archiving a price hides it from new selection while existing subscriptions continue using it.
 
 ## Offers
 

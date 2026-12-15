@@ -1,6 +1,6 @@
 ---
 name: migrate-commet-v8-to-v9
-description: Migrate a Commet integration from SDK v8 and API 2026-07-24 to SDK v9 across Node, Python, Go, Java, or PHP. Current v9 releases pin API 2026-08-27; the Offer and Market boundary is 2026-07-31. Use the versioned changelog and target SDK's installed documentation as the contract while preserving Offer and Market selection behavior.
+description: Migrate a Commet integration from SDK v8 and API 2026-07-24 to SDK v9 across Node, Python, Go, Java, or PHP. Use the versioned changelog and the target SDK's installed documentation to preserve Offer selection and remove calls to retired Markets.
 ---
 
 # Migrate Commet v8 to v9
@@ -29,12 +29,14 @@ Read the versioned changelog for the Offer and Market differences, and the insta
 ## 3. Migrate one concern at a time
 
 1. Update imports, client initialization, and compatible integration packages.
-2. Replace each Offer, Market, subscription application, raw request, and CLI call using the target installed contract and changelog.
+2. Replace each Offer, subscription application, raw request, and CLI call using the target installed contract and changelog.
 3. Preserve existing automatic, direct, or promo-code selection behavior explicitly.
 4. Update API and webhook pins only for consumers included in this migration.
 5. Compile or typecheck after each coherent concern so target-SDK errors drive the remaining work.
 
 Do not change Offer strategy, pricing, or customer eligibility merely because the target contract supports another model.
+
+Markets and price variants have been retired across API versions. Remove Market lookups and writes, including CLI calls, even if the installed SDK still exposes them. Stop sending Market overrides and variant IDs. Use the base price ID returned by the subscription when the integration tracks a selected price. Check that the plan version already has the intended country prices before changing checkout logic.
 
 Offers no longer accept trials. The API rejects an Offer create or update that has a `free_trial` phase, on every API version, and `@commet/node` 9.8.0 removed the phase type. The changelog still shows Offers with a `free_trial` phase; do not copy that. When the project's Offer, or its legacy introductory offer, has a trial, move the trial to the plan price (trial days, and whether the trial requires a payment method; a subscription can override the days or skip the trial) and keep only discount phases in the Offer.
 
@@ -53,6 +55,6 @@ Repository migration is local. Before exercising a remote request or CLI mutatio
 
 ## 5. Verify
 
-Search for every retired identifier and old version pin identified by the changelog and the original repository audit. Run formatting, compilation or typecheck, build, and relevant tests. Exercise only the Offer, Market, subscription, webhook, and CLI journeys the project actually uses, and confirm older consumers remain pinned until independently migrated.
+Search for every retired identifier and old version pin identified by the changelog and the original repository audit. Run formatting, compilation or typecheck, build, and relevant tests. Exercise only the Offer, subscription, webhook, and CLI journeys the project actually uses, and confirm older consumers remain pinned until independently migrated.
 
 Do not delete v8 server compatibility code as part of an application migration.

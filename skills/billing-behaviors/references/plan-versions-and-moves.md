@@ -10,8 +10,6 @@ In the dashboard, edits go into a draft started from any version, shown in the p
 
 The dashboard plan page shows versions with their drafts, experiments, and moves in separate Versions, Experiments, and Moves tabs. Its Subscribers tab shows each subscriber's version, a pending move with its date, and the subscribers that need a change.
 
-Market price overrides are not versioned. A Market subscription keeps its Market price through version moves, and an edited Market price reaches its subscribers at renewal.
-
 ## New subscriptions
 
 Creation sells the plan's current version by default. `planVersionId` sells a specific published version of the plan, an earlier one included, or a version of a running experiment.
