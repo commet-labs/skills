@@ -18,6 +18,8 @@ Trials belong to the plan price: trial days, and whether the trial requires a pa
 
 A trial that requires no payment method starts `trialing` at creation with no checkout: the checkout URL is `null` and the subscription has no payment method. Such a subscription cannot be combined with an Offer, a promo code, a Card Promotion, a provider, or payment-method types. If the trial ends without a saved payment method, nothing is charged: the subscription moves to the plan group's default plan when there is one, and otherwise is canceled with the `trial_ended_without_payment_method` reason; the trial-expired event is sent. A `null` checkout URL therefore means `active` (free plan) or `trialing`, never a failed checkout.
 
+A running trial can be extended to a later end, at most 730 days ahead, through the API or the dashboard. The extension charges nothing: the first charge, or the move to the default plan without a saved payment method, happens at the new end. Allowances keep refilling every month of the trial until it ends, and an applied Offer still starts when the trial ends. It is refused while a cancellation, pause, or plan change is pending or a plan-change payment is processing. It sends the trial-extended event, and the trial-will-end notice can fire again when the end moves to another UTC day.
+
 ## Introductory Offers
 
 An automatic Introductory Offer is an independent Offer placed on one base plan price. Subscription creation applies it when the customer is eligible and no explicit override is supplied.
