@@ -162,14 +162,20 @@ for (const { path, transport, client } of mcpConfigurations) {
   );
 }
 
-const commandNames = fileNamesIn("commands", ".md");
+const commandNames = ["doctor", "explain-error", "setup", "test-cards"];
 assert(
-  fileNamesIn("commands/commet", ".toml").join() === commandNames.join(),
+  isDeepStrictEqual(fileNamesIn("commands", ".md"), commandNames),
+  "commands must provide doctor, explain-error, setup and test-cards",
+);
+assert(
+  isDeepStrictEqual(fileNamesIn("commands/commet", ".toml"), commandNames),
   "commands/commet must hold the same commands as commands",
 );
 assert(
-  fileNamesIn("com.github.copilot/commands", ".md").join() ===
-    commandNames.join(),
+  isDeepStrictEqual(
+    fileNamesIn("com.github.copilot/commands", ".md"),
+    commandNames,
+  ),
   "com.github.copilot/commands must hold the same commands as commands",
 );
 for (const commandName of commandNames) {

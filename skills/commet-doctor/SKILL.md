@@ -25,7 +25,7 @@ Read the dependency manifests and lockfiles for every Commet SDK, integration pa
 npx --no-install commet doctor --output agent
 ```
 
-When it has none, run `npx commet@latest doctor --output agent`, which downloads the published CLI without adding it to the project. Either way `commet doctor --output agent` is local and read-only. Parse the JSON even when the command exits non-zero: each check has a `code`, a `status`, its `evidence`, and for a problem its `impact` and `action`. Every check that is not `pass` is a finding.
+When it has none, run `npx commet@latest doctor --output agent`, which downloads the published CLI without adding it to the project. Either way `commet doctor --output agent` is local and read-only. Parse the JSON even when the command exits non-zero. Each check has a `code`, a `status` and a `message`. Read `evidence`, `impact` and `action` when present. Every check that is not `pass` is a finding.
 
 **Python, Go, Java and PHP.** Doctor does not apply. Check by hand that the SDK is declared and installed at the same version, that its documentation came with it, and that the environment defines `COMMET_API_KEY`.
 
