@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "commet-skills",
   "metadata": {
-    "description": "Commet billing skills for Claude Code"
+    "description": "The Commet billing plugin for coding agents"
   },
   "owner": {
     "name": "Commet",

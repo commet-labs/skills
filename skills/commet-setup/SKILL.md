@@ -1,6 +1,6 @@
 ---
 name: commet-setup
-description: First-time Commet setup. Get sandbox credentials with or without a Commet account, turn the person's pricing into Commet plans once they approve it, wire the first checkout with the installed SDK and verify it in sandbox. Use when the person pastes the Commet setup prompt (commet.co/SKILL.md), asks to add Commet, billing, subscriptions, usage-based pricing or a checkout to a project, or starts a new project with Commet. If the project already integrates Commet, use the `commet` skill instead.
+description: First-time Commet setup, and the check of what is connected and what is missing. Get sandbox credentials with or without a Commet account, turn the person's pricing into Commet plans once they approve it, wire the first checkout with the installed SDK and verify it in sandbox. Use when the person runs the setup command, asks whether Commet is connected or what is missing, pastes the Commet setup prompt (commet.co/SKILL.md), asks to add Commet, billing, subscriptions, usage-based pricing or a checkout to a project, or starts a new project with Commet. To change a project that already integrates Commet, use the `commet` skill instead.
 ---
 
 # Commet setup
@@ -22,6 +22,28 @@ These hold for the whole run.
 - **Nobody answering.** In a run without a person (a script, CI, an evaluation), take the default this skill names, keep going, and list each default you took in your final message.
 
 Talk to the person in their language, in plain words. They care about what their customers will pay, not about Commet's internals.
+
+## Where to start
+
+- The person ran the `setup` command, or asks whether Commet is connected or what is missing: start with "Check what is connected".
+- The person pasted the setup prompt, or asked to add Commet or billing: go straight to step 1.
+
+## Check what is connected
+
+Three checks that change nothing, then the list of what is missing.
+
+1. **The Commet MCP.** Call `get_current_organization`. It answers with the organization of the connection and whether it is `sandbox` or `live`. If the tool is missing or asks to sign in, the MCP is not connected.
+2. **The CLI session.** From the project root, run `npx commet@latest orgs --output agent`. A list of organizations means that the session works; `auth_required` means that there is none. `.commet/config.json`, when it exists, names the organization the project is linked to.
+3. **The diagnosis.** In a Node project, run `npx commet@latest doctor --output agent` (step 4 explains how to read it). In another language, check that the Commet SDK is installed with its documentation and that the environment defines `COMMET_API_KEY`, without printing it.
+
+Tell the person the state of each one in a line, with the organization and its mode. Then list only what is missing, each with the one step that fixes it, such as signing in to the MCP from their client or running `npx commet@latest login`. If two of them point to different organizations, or the MCP is connected to a live organization while they are building, say so.
+
+What comes next depends on the project:
+
+- **It does not use Commet yet.** Offer to do the first setup now, and start at step 1 when they accept. When nobody can answer, stop after the list. A first checkout needs neither the MCP nor a CLI session: step 3 gets the credentials.
+- **It already uses Commet.** Stop here. The `commet-doctor` skill reviews the integration and proposes the fixes.
+
+**No project or no terminal.** In a client that cannot read files or run commands, such as a chat, say that the setup needs the project, check only the MCP connection and stop.
 
 ## 1. Check the project (no questions yet)
 

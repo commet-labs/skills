@@ -1,0 +1,13 @@
+{
+  "name": "commet",
+  "version": "1.1.0",
+  "description": "Skills, commands and MCP server for Commet billing: subscriptions, usage, seats, credits, AI token billing and webhooks.",
+  "mcpServers": {
+    "commet": {
+      "httpUrl": "https://commet.co/mcp",
+      "headers": {
+        "commet-client-info": "{\"sdk\":\"commet-plugin\",\"sdk_version\":\"1.1.0\",\"runtime\":\"gemini-cli\"}"
+      }
+    }
+  }
+}

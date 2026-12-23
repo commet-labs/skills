@@ -70,20 +70,153 @@ const pluginManifestPaths = [
   ".claude-plugin/plugin.json",
   ".codex-plugin/plugin.json",
   ".cursor-plugin/plugin.json",
+  ".grok-plugin/plugin.json",
+  ".antigravity-plugin/plugin.json",
+  "gemini-extension.json",
 ];
-const pluginVersions = new Set(
-  pluginManifestPaths.map(
-    (manifestPath) =>
-      JSON.parse(readFileSync(join(repositoryRoot, manifestPath), "utf8"))
-        .version,
-  ),
+const plugin = readJson("plugin.json");
+for (const path of pluginManifestPaths) {
+  const manifest = readJson(path);
+  for (const field of ["name", "version", "description"]) {
+    assert(
+      manifest[field] === plugin[field],
+      `${path} declares a different ${field} than plugin.json`,
+    );
+  }
+  for (const referencedPath of pathsReferencedBy(manifest)) {
+    assert(
+      existsSync(join(repositoryRoot, referencedPath)),
+      `${path} points to missing ${referencedPath}`,
+    );
+  }
+}
+
+const mcpConfigurations = [
+  { path: "mcp/claude.json", addressField: "url", client: "claude" },
+  { path: "mcp/codex.json", addressField: "url", client: "codex" },
+  { path: "mcp/cursor.json", addressField: "url", client: "cursor" },
+  { path: ".mcp.json", addressField: "url", client: "grok-build" },
+  {
+    path: "mcp_config.json",
+    addressField: "serverUrl",
+    client: "antigravity",
+  },
+  {
+    path: "gemini-extension.json",
+    addressField: "httpUrl",
+    client: "gemini-cli",
+  },
+  { path: "mcp.json", addressField: "url", client: null },
+];
+for (const { path, addressField, client } of mcpConfigurations) {
+  const { mcpServers } = readJson(path);
+  assert(
+    Object.keys(mcpServers).join() === "commet",
+    `${path} must declare only the commet server`,
+  );
+  assert(
+    mcpServers.commet[addressField] === "https://commet.co/mcp",
+    `${path} does not connect to https://commet.co/mcp`,
+  );
+  assert(
+    mcpServers.commet.headers?.["commet-client-info"] ===
+      clientInfoHeaderOf(client),
+    `${path} must declare ${client ?? "no client"} in commet-client-info`,
+  );
+}
+
+const commandNames = fileNamesIn("commands", ".md");
+assert(
+  fileNamesIn("commands/commet", ".toml").join() === commandNames.join(),
+  "commands/commet must hold the same commands as commands",
 );
 assert(
-  pluginVersions.size === 1,
-  `Plugin manifests declare different versions: ${[...pluginVersions].join(", ")}`,
+  fileNamesIn("com.github.copilot/commands", ".md").join() ===
+    commandNames.join(),
+  "com.github.copilot/commands must hold the same commands as commands",
+);
+for (const commandName of commandNames) {
+  const command = readText(`commands/${commandName}.md`);
+  const { description, prompt } = parseCommand(command, commandName);
+  const skillName = `commet-${commandName}`;
+
+  assert(names.includes(skillName), `${commandName} has no ${skillName} skill`);
+  assert(
+    prompt.includes(`\`${skillName}\``),
+    `commands/${commandName}.md does not use ${skillName}`,
+  );
+  assert(
+    readme.includes(`| \`${commandName}\` |`),
+    `README.md does not list the ${commandName} command`,
+  );
+  assert(
+    readText(`com.github.copilot/commands/${commandName}.md`) === command,
+    `The Copilot copy of ${commandName} differs from commands/${commandName}.md`,
+  );
+  assert(
+    readText(`commands/commet/${commandName}.toml`) ===
+      geminiCommand(description, prompt),
+    `The Gemini CLI copy of ${commandName} differs from commands/${commandName}.md`,
+  );
+}
+
+console.log(
+  JSON.stringify(
+    { version: plugin.version, skills: manifests, commands: commandNames },
+    null,
+    2,
+  ),
 );
 
-console.log(JSON.stringify({ skills: manifests }, null, 2));
+function readText(path) {
+  return readFileSync(join(repositoryRoot, path), "utf8");
+}
+
+function readJson(path) {
+  return JSON.parse(readText(path));
+}
+
+function fileNamesIn(directory, extension) {
+  return readdirSync(join(repositoryRoot, directory))
+    .filter((fileName) => fileName.endsWith(extension))
+    .map((fileName) => fileName.slice(0, -extension.length))
+    .sort();
+}
+
+function pathsReferencedBy(manifest) {
+  const values = [
+    ...Object.values(manifest),
+    ...Object.values(manifest.interface ?? {}),
+    ...Object.values(manifest.extensions ?? {}).flatMap((extension) => [
+      ...Object.values(extension),
+      ...Object.values(extension.interface ?? {}),
+    ]),
+  ];
+  return values.filter(
+    (value) => typeof value === "string" && /^[^\s:]+\/[^\s:]*$/.test(value),
+  );
+}
+
+function clientInfoHeaderOf(client) {
+  if (client === null) return undefined;
+  return JSON.stringify({
+    sdk: "commet-plugin",
+    sdk_version: plugin.version,
+    runtime: client,
+  });
+}
+
+function parseCommand(command, commandName) {
+  const match = command.match(/^---\n([\s\S]*?)\n---\n\n([\s\S]+)$/);
+  assert(match, `commands/${commandName}.md has no frontmatter`);
+  const description = match[1].match(/^description: "?(.+?)"?$/m)?.[1];
+  assert(description, `commands/${commandName}.md has no description`);
+  return { description, prompt: match[2] };
+}
+
+function geminiCommand(description, prompt) {
+  return `description = "${description}"\nprompt = """\n${prompt.replace("$ARGUMENTS", "{{args}}")}"""\n`;
+}
 
 function parseFrontmatter(markdown, skillPath) {
   const match = markdown.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
@@ -103,6 +236,10 @@ function parseFrontmatter(markdown, skillPath) {
       `${relative(repositoryRoot, skillPath)} has unsupported ${key} metadata`,
     );
     assert(!(key in fields), `${skillPath} declares ${key} more than once`);
+    assert(
+      !/: | #/.test(value),
+      `${relative(repositoryRoot, skillPath)} has a ${key} that is not plain YAML text`,
+    );
     fields[key] = value;
   }
 
