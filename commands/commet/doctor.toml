@@ -1,0 +1,8 @@
+description = "Diagnose this project's Commet integration and propose a fix for each problem"
+prompt = """
+Use the `commet-doctor` skill on this project.
+
+Context from the person: {{args}}
+
+Diagnose without changing Commet. Without project and terminal access, call only `get_current_organization` and stop after reporting the connection.
+"""

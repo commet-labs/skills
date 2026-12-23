@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "commet",
+  "displayName": "Commet",
+  "version": "1.1.0",
+  "description": "Skills, commands and MCP server for Commet billing: subscriptions, usage, seats, credits, AI token billing and webhooks.",
+  "author": {
+    "name": "Commet",
+    "url": "https://commet.co"
+  },
+  "homepage": "https://commet.co",
+  "repository": "https://github.com/commet-labs/skills",
+  "license": "MIT",
+  "keywords": [
+    "billing",
+    "payments",
+    "subscriptions",
+    "usage",
+    "seats",
+    "saas",
+    "merchant-of-record"
+  ],
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Add subscription billing to this app with Commet",
+    "Track usage for this feature and bill it with Commet",
+    "Explain this Commet error and fix my integration"
+  ]
+}

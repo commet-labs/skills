@@ -1,70 +1,135 @@
-# Commet Skills
+# Commet plugin
 
-Agent Skills for the [Commet](https://commet.co) billing platform. They give an agent repeatable billing workflows while exact APIs, errors, webhooks, and CLI capabilities come from the Commet packages installed in the user's project.
+Add and maintain [Commet](https://commet.co) billing from your coding agent. One install brings skills for each billing workflow, four commands and a connection to the Commet MCP server.
+
+The skills read the documentation installed with your Commet SDK, so the methods, errors and webhooks they use match your version.
 
 ## Install
+
+### Claude Code
+
+```text
+/plugin install commet --marketplace commet-labs/skills
+```
+
+Before Claude Code 2.1.275, run `/plugin marketplace add commet-labs/skills` and then `/plugin install commet@commet-skills`.
+
+To connect the MCP server, run `/mcp`, select Commet and sign in.
+
+### Codex
+
+```bash
+codex plugin marketplace add commet-labs/skills
+codex plugin add commet@commet-skills
+```
+
+Start a new session afterwards.
+
+### GitHub Copilot
+
+In Copilot CLI:
+
+```bash
+copilot plugin marketplace add commet-labs/skills
+copilot plugin install commet@commet-skills
+```
+
+In VS Code, with `chat.plugins.enabled` turned on, run **Chat: Install Plugin from Source** from the Command Palette and enter `https://github.com/commet-labs/skills`.
+
+### Cursor
+
+On a Teams or Enterprise plan, an admin imports `https://github.com/commet-labs/skills` as a team marketplace from the Cursor dashboard. Each member then installs Commet from **Customize**.
+
+Without a team marketplace, [install the skills](#skills-only) and [connect the MCP server](https://commet.co/docs/mcp-server) separately.
+
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/commet-labs/skills
+```
+
+Restart Gemini CLI afterwards.
+
+### Antigravity
+
+```bash
+agy plugin install https://github.com/commet-labs/skills
+```
+
+### Grok Build
+
+```bash
+grok plugin install commet-labs/skills --trust
+```
+
+Grok Build also loads the plugin if you already installed it in Claude Code.
+
+### Skills only
+
+For any other agent, install the skills with the [skills CLI](https://skills.sh/commet-labs/skills). This adds no commands and no MCP connection.
 
 ```bash
 npx skills add commet-labs/skills
 ```
 
+To install a single skill, name it:
+
+```bash
+npx skills add commet-labs/skills --skill commet-setup
+```
+
+## Commands
+
+| Command | What the agent does |
+|---------|---------------------|
+| `setup` | Checks the MCP connection, the Commet CLI session and your project, and tells you what is missing |
+| `doctor` | Diagnoses your project's Commet integration and proposes a fix for each problem |
+| `explain-error` | Explains a Commet error: what it means, why it happened and the code that handles it |
+| `test-cards` | Shows the sandbox test cards, for the scenario you name or the common ones |
+
+Claude Code, Copilot CLI, Gemini CLI and Grok Build run them as `/commet:setup`, `/commet:doctor`, `/commet:explain-error` and `/commet:test-cards`. Each command is also a skill: in any other client, ask for it by name, such as `commet-setup` or `commet-doctor`.
+
 ## Skills
 
 | Skill | Description |
 |-------|-------------|
-| `commet-setup` | First-time setup — credentials with or without an account, pricing approved by the person, first sandbox checkout |
+| `commet-setup` | The `setup` command and first-time setup: credentials with or without an account, pricing approved by the person, first sandbox checkout |
 | `commet` | Version-matched SDK integration across Node, Python, Go, Java, and PHP |
-| `billing-behaviors` | Business behavior — proration, plan changes, plan versions, subscription lifecycle, dunning, credits and balance |
-| `commet-cli` | CLI workflows — diagnostics, setup, sync, forwarding, and resources |
-| `commet-webhooks` | Webhook workflow — contract discovery, verification, idempotency, and handling |
-| `ai-billing` | AI usage billing — measurement, configuration, idempotency, and verification |
+| `billing-behaviors` | Business behavior: proration, plan changes, plan versions, subscription lifecycle, dunning, credits and balance |
+| `commet-cli` | CLI workflows: diagnostics, setup, sync, forwarding, and resources |
+| `commet-webhooks` | Webhook workflow: contract discovery, verification, idempotency, and handling |
+| `ai-billing` | AI usage billing: measurement, configuration, idempotency, and verification |
+| `commet-doctor` | The `doctor` command |
+| `commet-explain-error` | The `explain-error` command |
+| `commet-test-cards` | The `test-cards` command |
 | `migrate-commet-v7-to-v8` | Repository-aware migration from SDK v7 to the direct-response v8 contract |
 | `migrate-commet-v8-to-v9` | Repository-aware migration to independent Offers |
 | `migrate-credit-packs` | Credit packs to a price per credit, minimum and volume prices, with subscribers moved and pack code replaced |
 
-## Install a single skill
+`commet` follows the current stable contract. Each migration skill covers one major version and is linked from the matching API changelog.
 
-```bash
-npx skills add commet-labs/skills --skill commet-setup
-npx skills add commet-labs/skills --skill commet
-npx skills add commet-labs/skills --skill billing-behaviors
-npx skills add commet-labs/skills --skill commet-cli
-npx skills add commet-labs/skills --skill commet-webhooks
-npx skills add commet-labs/skills --skill ai-billing
-npx skills add commet-labs/skills --skill migrate-commet-v7-to-v8
-npx skills add commet-labs/skills --skill migrate-commet-v8-to-v9
-npx skills add commet-labs/skills --skill migrate-credit-packs
-```
+## What it runs, sends and fetches
 
-`commet` follows the current stable contract. Versioned migration skills remain scoped to one major boundary and are linked from the matching API changelog.
+Installing the plugin runs nothing: it has no hooks and no background processes. `scripts/` holds validation and packaging tools for maintainers. The plugin never runs them. When you use the plugin:
 
-## Installed context
+- **MCP server.** Your client connects to `https://commet.co/mcp`. You sign in to Commet in the browser and choose the organization and the access: read only, which is preselected, or full access, which lets the agent change billing data. Most clients also send a `commet-client-info` header with the plugin's version and the client's name. If you connected to `https://commet.co/mcp/v2`, which is deprecated, sign in again after you update the plugin.
+- **Records of MCP calls.** Commet records each tool call with your name and email, its arguments, its result and the short reason the agent gives for it.
+- **Reports to Commet.** When something in Commet fails or is missing, the agent can report it to the Commet team on its own, through the `submit_feedback` tool of the MCP server. The report contains the problem, your organization and your email. To prevent these reports, block that tool in your client.
+- **Commet CLI.** The skills run the CLI your project has installed, or download it from npm with `npx commet@latest`. The CLI reports usage to Commet; set `COMMET_TELEMETRY_DISABLED=1` to turn that off. `commet doctor`, the diagnosis, runs locally and sends nothing.
+- **Documentation.** The skills read it from your installed SDK, or from `https://commet.co/docs`.
+- **First setup.** `commet-setup` installs the Commet SDK with your package manager and writes a sandbox key to your environment file. If you are signed in to the Commet CLI, it creates that key in your sandbox organization; if you are not, it creates a Commet organization with your project's name. It asks you to approve the pricing before it creates any plan. In a run with nobody to answer, it creates the plans it read from your project, in the sandbox.
 
-Every Commet SDK ships documentation that matches its installed contract. The skills locate that documentation through the project's package manager and read its machine-readable manifest before changing an integration. Node projects also use the local, read-only `commet doctor --output agent` report.
+The four commands instruct the agent to leave billing data unchanged. In a chat without a project or terminal, `setup` and `doctor` only check the MCP connection. First-time setup is a separate task that can create sandbox resources.
 
-The skills intentionally do not copy current method, event, error, payload, or command inventories. Updating a Commet SDK updates its code, types, and documentation together without requiring a matching skill release.
-
-Remote effects require the exact organization and `sandbox` or `live` mode. Installing or loading a skill never contacts Commet or changes billing resources.
-
-## Portable skills package
-
-The root [plugin.json](plugin.json) describes this repository as an [Agent Plugins](https://agent-plugins.org/specification) skills package. Compatible clients discover the existing workflows in `skills/`. This portable package includes skills only; configure MCP separately using the connection guide below. The client-specific Codex, Claude Code, and Cursor bundles retain their existing MCP configuration.
-
-## MCP connection
-
-The optional plugin bundle connects to `https://commet.co/mcp`, the endpoint in the [MCP guide](https://commet.co/docs/mcp-server). `https://commet.co/mcp/v2` is deprecated; if you used it, switch to `/mcp` and sign in again, because an OAuth sign-in is valid only at the address where it was made. Use the client's OAuth sign-in to select an organization, or configure an API key as documented in the [MCP guide](https://commet.co/docs/mcp-server). Installing skills with `npx skills add` does not connect to MCP.
-
-## Prerequisites
-
-- A [Commet](https://commet.co) account (free to start)
-- An API key from the [Commet dashboard](https://commet.co)
+Keep **Read only** selected to prevent billing changes through this MCP connection. Instructions alone cannot enforce permissions. The CLI and your project's API keys have their own access.
 
 ## Links
 
-- [Documentation](https://commet.co/docs)
-- [MCP Server](https://commet.co/docs/mcp-server)
-- [Agent Skills](https://commet.co/agent-skills)
-- [GitHub](https://github.com/commet-labs/commet)
+- [Plugin documentation](https://commet.co/docs/commet-skill)
+- [MCP server](https://commet.co/docs/mcp-server)
+- [Support](https://commet.co/docs/support)
+- [Privacy](https://commet.co/privacy) and [terms](https://commet.co/terms)
+- [Commet SDKs](https://github.com/commet-labs/commet)
 
 ## License
 

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skillsRoot = join(repositoryRoot, "skills");
@@ -70,20 +71,196 @@ const pluginManifestPaths = [
   ".claude-plugin/plugin.json",
   ".codex-plugin/plugin.json",
   ".cursor-plugin/plugin.json",
+  ".grok-plugin/plugin.json",
+  ".antigravity-plugin/plugin.json",
+  "gemini-extension.json",
 ];
-const pluginVersions = new Set(
-  pluginManifestPaths.map(
-    (manifestPath) =>
-      JSON.parse(readFileSync(join(repositoryRoot, manifestPath), "utf8"))
-        .version,
-  ),
+const plugin = readJson("plugin.json");
+for (const path of pluginManifestPaths) {
+  const manifest = readJson(path);
+  for (const field of ["name", "version", "description"]) {
+    assert(
+      manifest[field] === plugin[field],
+      `${path} declares a different ${field} than plugin.json`,
+    );
+  }
+  for (const referencedPath of pathsReferencedBy(manifest)) {
+    assert(
+      existsSync(join(repositoryRoot, referencedPath)),
+      `${path} points to missing ${referencedPath}`,
+    );
+  }
+}
+
+const marketplacePath = ".claude-plugin/marketplace.json";
+const marketplace = readJson(marketplacePath);
+assert(
+  marketplace.name === "commet-skills" &&
+    marketplace.plugins.map(({ name }) => name).join() === "commet" &&
+    plugin.name === "commet",
+  "People install commet@commet-skills, so neither name can change",
 );
 assert(
-  pluginVersions.size === 1,
-  `Plugin manifests declare different versions: ${[...pluginVersions].join(", ")}`,
+  isDeepStrictEqual(
+    readJson(".codex-plugin/plugin.json").interface,
+    plugin.extensions["com.openai"].interface,
+  ),
+  ".codex-plugin/plugin.json shows a different listing than plugin.json",
+);
+for (const path of ["README.md", marketplacePath, ...pluginManifestPaths]) {
+  assert(
+    !/\bfree\b|\$\s?\d|\bUSD\b/i.test(readText(path)),
+    `${path} names a price or says free`,
+  );
+}
+
+const mcpAddress = "https://commet.co/mcp";
+const mcpConfigurations = [
+  {
+    path: "mcp/claude.json",
+    transport: { type: "http", url: mcpAddress },
+    client: "claude",
+  },
+  {
+    path: "mcp/codex.json",
+    transport: { type: "http", url: mcpAddress },
+    client: "codex",
+  },
+  {
+    path: "mcp/cursor.json",
+    transport: { type: "http", url: mcpAddress },
+    client: "cursor",
+  },
+  {
+    path: ".mcp.json",
+    transport: { type: "http", url: mcpAddress },
+    client: "grok-build",
+  },
+  {
+    path: "mcp_config.json",
+    transport: { serverUrl: mcpAddress },
+    client: "antigravity",
+  },
+  {
+    path: "gemini-extension.json",
+    transport: { httpUrl: mcpAddress },
+    client: "gemini-cli",
+  },
+  {
+    path: "mcp.json",
+    transport: { type: "streamable-http", url: mcpAddress },
+    client: null,
+  },
+];
+for (const { path, transport, client } of mcpConfigurations) {
+  const server = client
+    ? { ...transport, headers: clientInfoHeadersOf(client) }
+    : transport;
+  assert(
+    isDeepStrictEqual(readJson(path).mcpServers, { commet: server }),
+    `${path} must declare only this server: ${JSON.stringify(server)}`,
+  );
+}
+
+const commandNames = ["doctor", "explain-error", "setup", "test-cards"];
+assert(
+  isDeepStrictEqual(fileNamesIn("commands", ".md"), commandNames),
+  "commands must provide doctor, explain-error, setup and test-cards",
+);
+assert(
+  isDeepStrictEqual(fileNamesIn("commands/commet", ".toml"), commandNames),
+  "commands/commet must hold the same commands as commands",
+);
+assert(
+  isDeepStrictEqual(
+    fileNamesIn("com.github.copilot/commands", ".md"),
+    commandNames,
+  ),
+  "com.github.copilot/commands must hold the same commands as commands",
+);
+for (const commandName of commandNames) {
+  const command = readText(`commands/${commandName}.md`);
+  const { description, prompt } = parseCommand(command, commandName);
+  const skillName = `commet-${commandName}`;
+
+  assert(names.includes(skillName), `${commandName} has no ${skillName} skill`);
+  assert(
+    prompt.includes(`\`${skillName}\``),
+    `commands/${commandName}.md does not use ${skillName}`,
+  );
+  assert(
+    readme.includes(`| \`${commandName}\` |`),
+    `README.md does not list the ${commandName} command`,
+  );
+  assert(
+    readText(`com.github.copilot/commands/${commandName}.md`) === command,
+    `The Copilot copy of ${commandName} differs from commands/${commandName}.md`,
+  );
+  assert(
+    readText(`commands/commet/${commandName}.toml`) ===
+      geminiCommand(description, prompt),
+    `The Gemini CLI copy of ${commandName} differs from commands/${commandName}.md`,
+  );
+}
+
+console.log(
+  JSON.stringify(
+    { version: plugin.version, skills: manifests, commands: commandNames },
+    null,
+    2,
+  ),
 );
 
-console.log(JSON.stringify({ skills: manifests }, null, 2));
+function readText(path) {
+  return readFileSync(join(repositoryRoot, path), "utf8");
+}
+
+function readJson(path) {
+  return JSON.parse(readText(path));
+}
+
+function fileNamesIn(directory, extension) {
+  return readdirSync(join(repositoryRoot, directory))
+    .filter((fileName) => fileName.endsWith(extension))
+    .map((fileName) => fileName.slice(0, -extension.length))
+    .sort();
+}
+
+function pathsReferencedBy(manifest) {
+  const values = [
+    ...Object.values(manifest),
+    ...Object.values(manifest.interface ?? {}),
+    ...Object.values(manifest.extensions ?? {}).flatMap((extension) => [
+      ...Object.values(extension),
+      ...Object.values(extension.interface ?? {}),
+    ]),
+  ];
+  return values.filter(
+    (value) => typeof value === "string" && /^[^\s:]+\/[^\s:]*$/.test(value),
+  );
+}
+
+function clientInfoHeadersOf(client) {
+  return {
+    "commet-client-info": JSON.stringify({
+      sdk: "commet-plugin",
+      sdk_version: plugin.version,
+      runtime: client,
+    }),
+  };
+}
+
+function parseCommand(command, commandName) {
+  const match = command.match(/^---\n([\s\S]*?)\n---\n\n([\s\S]+)$/);
+  assert(match, `commands/${commandName}.md has no frontmatter`);
+  const description = match[1].match(/^description: "?(.+?)"?$/m)?.[1];
+  assert(description, `commands/${commandName}.md has no description`);
+  return { description, prompt: match[2] };
+}
+
+function geminiCommand(description, prompt) {
+  return `description = "${description}"\nprompt = """\n${prompt.replace("$ARGUMENTS", "{{args}}")}"""\n`;
+}
 
 function parseFrontmatter(markdown, skillPath) {
   const match = markdown.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
@@ -103,6 +280,10 @@ function parseFrontmatter(markdown, skillPath) {
       `${relative(repositoryRoot, skillPath)} has unsupported ${key} metadata`,
     );
     assert(!(key in fields), `${skillPath} declares ${key} more than once`);
+    assert(
+      !/: | #/.test(value),
+      `${relative(repositoryRoot, skillPath)} has a ${key} that is not plain YAML text`,
+    );
     fields[key] = value;
   }
 
