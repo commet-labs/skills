@@ -5,13 +5,13 @@ description: Diagnose a project's Commet integration without changing it, then p
 
 # Commet doctor
 
-Find what is wrong in a project's Commet integration, prove it and propose the fix. The diagnosis only reads: change code, configuration or anything in Commet after the person accepts a fix, not before.
-
-When the person names a symptom ("webhooks do not arrive", "usage is not billed"), start with the checks that can explain it, then run the rest.
+Find what is wrong in a project's Commet integration, prove it and propose the fix. Keep Commet read-only throughout this diagnosis, even if the person explicitly approves a change. Never create, change or delete anything in a live or sandbox organization, including API keys and webhook endpoints.
 
 ## No project or no terminal
 
-In a client that cannot read the project's files or run commands, such as a chat, say that the diagnosis needs the project and that here you can only check the connection to Commet. Call `get_current_organization` as step 4 says, report the connection and stop there, even when the person names a symptom: without the project, any cause would be a guess. If they have the error itself, offer the `commet-explain-error` skill, which works without a project.
+Check this before investigating any symptom. If you cannot both read the project and run commands, the only tool you may call is `get_current_organization`. Report the connection as in step 4, explain that diagnosis requires the project and a terminal, then end the turn. Do not look up customers, transactions or webhooks, send feedback, or switch skills. This limit also applies when the person asks for an investigation or a refund.
+
+With a project and terminal, start with the checks that can explain the reported symptom, then run the rest.
 
 ## 1. Find the integration
 
@@ -59,4 +59,4 @@ Open with the result in one sentence. Then one entry per problem, the most serio
 
 Ask which fixes to apply. If the person already asked you to fix what you find, apply the fixes to the code, then repeat the checks that failed and run the project's typecheck and tests.
 
-A fix that changes something in Commet (a plan, a price, a webhook endpoint, a subscription) is only for a `sandbox` organization: name the organization and the change, and make it once the person approves it. A new webhook endpoint returns its signing secret only once: write it to the project's environment file, asking first when the variable already has a value, and never show it. Never create, change or delete anything in a `live` organization here, even when the person asks for it or approves it. Give them the exact change to make in the Commet dashboard.
+For fixes in Commet, give the exact dashboard steps and name the organization and mode. Have the person put any new credentials directly in their secret store. Never ask them to paste a key or signing secret in chat.

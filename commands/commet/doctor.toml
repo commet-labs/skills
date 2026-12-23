@@ -2,5 +2,7 @@ description = "Diagnose this project's Commet integration and propose a fix for 
 prompt = """
 Use the `commet-doctor` skill on this project.
 
-What the person added, if anything: {{args}}
+Context from the person: {{args}}
+
+Diagnose without changing Commet. Without project and terminal access, call only `get_current_organization` and stop after reporting the connection.
 """

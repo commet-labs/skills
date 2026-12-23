@@ -110,7 +110,7 @@ Claude Code, Copilot CLI, Gemini CLI and Grok Build run them as `/commet:setup`,
 
 ## What it runs, sends and fetches
 
-Installing the plugin runs nothing: it has no hooks and no background processes. `scripts/` holds a check for the maintainers of this repository, and the plugin never runs it. When you use the plugin:
+Installing the plugin runs nothing: it has no hooks and no background processes. `scripts/` holds validation and packaging tools for maintainers. The plugin never runs them. When you use the plugin:
 
 - **MCP server.** Your client connects to `https://commet.co/mcp`. You sign in to Commet in the browser and choose the organization and the access: read only, which is preselected, or full access, which lets the agent change billing data. Most clients also send a `commet-client-info` header with the plugin's version and the client's name. If you connected to `https://commet.co/mcp/v2`, which is deprecated, sign in again after you update the plugin.
 - **Records of MCP calls.** Commet records each tool call with your name and email, its arguments, its result and the short reason the agent gives for it.
@@ -119,7 +119,9 @@ Installing the plugin runs nothing: it has no hooks and no background processes.
 - **Documentation.** The skills read it from your installed SDK, or from `https://commet.co/docs`.
 - **First setup.** `commet-setup` installs the Commet SDK with your package manager and writes a sandbox key to your environment file. If you are signed in to the Commet CLI, it creates that key in your sandbox organization; if you are not, it creates a Commet organization with your project's name. It asks you to approve the pricing before it creates any plan. In a run with nobody to answer, it creates the plans it read from your project, in the sandbox.
 
-Before any change in Commet, the skills require the exact organization and its `sandbox` or `live` mode. The four commands tell the agent never to change anything in live mode.
+The four commands instruct the agent to leave billing data unchanged. In a chat without a project or terminal, `setup` and `doctor` only check the MCP connection. First-time setup is a separate task that can create sandbox resources.
+
+Keep **Read only** selected to prevent billing changes through this MCP connection. Instructions alone cannot enforce permissions. The CLI and your project's API keys have their own access.
 
 ## Links
 

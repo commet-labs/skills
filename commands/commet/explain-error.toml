@@ -2,5 +2,7 @@ description = "Explain a Commet error: what it means, why it happened here and t
 prompt = """
 Use the `commet-explain-error` skill on the error given below, or on the last Commet error in this session when there is none.
 
-What the person added, if anything: {{args}}
+Context from the person: {{args}}
+
+Explain the error without changing Commet. Never create or reveal credentials.
 """

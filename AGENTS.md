@@ -33,10 +33,10 @@ Distribution repo for the Commet plugin: the skills, four commands and the MCP c
 - `.claude-plugin/marketplace.json` serves Claude Code, Codex and Copilot. People install `commet@commet-skills`, so keep both names.
 - `plugin.json` and `mcp.json` follow [Agent Plugins](https://agent-plugins.org/specification) 1.0.0. Codex rejects a later schema version.
 - Every MCP configuration names its client in the `runtime` of the `commet-client-info` header, except `mcp.json`: Codex and Copilot share it, and without the header Commet records each one by the name it signs in with.
-- Skills exist only in `skills/`. A command holds no instructions: it names its skill and passes on what the person wrote.
+- Skills exist only in `skills/`. Each command names its skill, passes on the input and limits the scope of the request. Keep the workflow in the skill.
 - The plugin has no hooks, agents or local servers.
 - `.claude/CLAUDE.md` imports this file. Anthropic's validator warns about a `CLAUDE.md` in the plugin root and about symbolic links.
-- The four commands never change a live organization. The README says so, and each of their skills that can change something in Commet carries that rule.
+- The four commands are read-only for billing data. Keep the setup check separate from first-time sandbox provisioning. Only the MCP access grant enforces permissions on that connection.
 - The README tells people everything the plugin runs, sends and fetches. Update that section in the same change that alters any of it.
 - Neither the manifests nor the README name prices or say that Commet is free.
 - Anthropic's directory holds a plugin for review when a bundled image's path appears outside the manifests and Markdown image syntax.
@@ -44,6 +44,7 @@ Distribution repo for the Commet plugin: the skills, four commands and the MCP c
 ## Releases
 
 - All manifests and `commet-client-info` headers share one version. Raise it in the change that alters what people install: clients offer an update only when it changes.
+- Run `bash scripts/package-openai.sh` with Git, jq and zip to export the committed revision for [OpenAI](https://developers.openai.com/plugins/deploy/submission). The ZIP adds the OAuth settings to the MCP entry. Keep them out of the shared `mcp.json` because Copilot skips servers with that extension in Agent Plugins 1.0.0.
 - After the merge, tag that commit `vX.Y.Z`. Do not create a GitHub release: Gemini CLI installs the latest release instead of `main`.
 
 ## Version policy

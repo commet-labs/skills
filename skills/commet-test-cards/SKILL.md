@@ -5,6 +5,8 @@ description: Show the test cards that work in a Commet sandbox checkout, for the
 
 # Commet test cards
 
+This is a documentation lookup only. Use the input to choose a card scenario. Do not inspect billing data, create a checkout or change a sandbox or live organization, even with explicit approval. The only Commet MCP tool for this task is `search_docs`.
+
 Show the sandbox cards that Commet's testing documentation lists. Never give a card number from memory, not even a well-known one: a card that is not in that documentation may behave differently in Commet.
 
 ## 1. Read the testing documentation
@@ -31,4 +33,4 @@ For each card give the number and what happens when it is used, then the expiry 
 - The Dev Tools panel on a sandbox checkout page fills in the address and the card.
 - To see a renewal or a failed renewal without waiting, use the Test Clock described in the same document.
 
-If the person is writing tests, offer to use these cards in them. If there is no checkout to pay yet, or it fails before the payment, the card is not the problem: use the `commet-doctor` skill, which runs `commet doctor --output agent` in a Node project.
+If the person is writing tests, offer to use these cards in them. If there is no checkout to pay yet, or it fails before the payment, the card is not the problem: suggest running the `commet-doctor` skill separately. It runs `commet doctor --output agent` in a Node project.

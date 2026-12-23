@@ -2,5 +2,7 @@ description = "Check the Commet MCP connection, the CLI session and this project
 prompt = """
 Use the `commet-setup` skill, starting with its "Check what is connected" section.
 
-What the person added, if anything: {{args}}
+Context from the person: {{args}}
+
+Run only the read-only connection checks. In chat call only `get_current_organization`. Stop after reporting what is missing.
 """

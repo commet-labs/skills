@@ -63,7 +63,7 @@ Before a remote effect:
 1. Name the exact organization and whether it is `sandbox` or `live`.
 2. In Node projects where doctor reports a project-context check, require a passing `PROJECT_CONTEXT_VALID` and use its evidence. Doctor reports it only when the project has `.commet/config.json`; a project that only has an API key has none.
 3. Otherwise, require the organization and mode from explicit project configuration or the user. An API key whose prefix says `live` (`ck_live_…`, `rk_live_…`) is a live key, so treat any effect through it as live; a `sandbox` prefix still does not name the organization.
-4. State the target before executing. Do not perform a live write unless the user's request explicitly authorizes that effect.
+4. State the target before executing. Stay read-only when helping the setup check, doctor, explain-error or test-cards commands. For other tasks, do not perform a live write unless the user's request explicitly authorizes that effect.
 5. Prefer a documented dry run or sandbox verification when available. Do not invent flags or remote behavior that the installed documentation does not expose.
 6. A plan edit to versioned terms (prices, trials, features and allowances, consumption rules, the extras the plan sells) publishes a new plan version and does not reach existing subscribers. Name, description, and visibility change at once for everyone. You can move subscribers when publishing a draft. Before editing a plan or moving subscribers, ask whether existing subscribers stay on their version, move at their next renewal, or move now, and preview the move; the `billing-behaviors` skill describes the rules.
 

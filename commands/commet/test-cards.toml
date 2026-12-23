@@ -2,5 +2,7 @@ description = "Show the test cards for a Commet sandbox checkout, for one scenar
 prompt = """
 Use the `commet-test-cards` skill, for the scenario given below when there is one.
 
-What the person added, if anything: {{args}}
+Context from the person: {{args}}
+
+Only look up cards. Do not perform any additional actions.
 """
