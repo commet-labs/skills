@@ -33,10 +33,10 @@ Talk to the person in their language, in plain words. They care about what their
 Three checks that change nothing, then the list of what is missing.
 
 1. **The Commet MCP.** Call `get_current_organization`. It answers with the organization of the connection and whether it is `sandbox` or `live`. If the tool is missing or asks to sign in, the MCP is not connected.
-2. **The CLI session.** From the project root, run `npx commet@latest orgs --output agent`. A list of organizations means that the session works; `auth_required` means that there is none. `.commet/config.json`, when it exists, names the organization the project is linked to.
+2. **The CLI session.** From the project root, run `npx commet@latest orgs --output agent`. A list of organizations means that the session works, `auth_required` that there is none, and `http_401` with "Session expired" that it has to be renewed. If `COMMET_API_KEY` is set in the shell, the CLI uses that key and `orgs` always answers `http_401`: say that the session could not be checked, and do not ask the person to sign in. `.commet/config.json`, when it exists, names the organization the project is linked to.
 3. **The diagnosis.** In a Node project, run `npx commet@latest doctor --output agent` (step 4 explains how to read it). In another language, check that the Commet SDK is installed with its documentation and that the environment defines `COMMET_API_KEY`, without printing it.
 
-Tell the person the state of each one in a line, with the organization and its mode. Then list only what is missing, each with the one step that fixes it, such as signing in to the MCP from their client or running `npx commet@latest login`. If two of them point to different organizations, or the MCP is connected to a live organization while they are building, say so.
+Tell the person the state of each one in a line, with the organization and its mode. Then list only what is missing, each with the one step that fixes it, such as signing in to the MCP from their client or running `npx commet@latest login`. Renewing an expired session takes `npx commet@latest logout` and then `npx commet@latest login`, because `login` alone keeps the old one. If two of them point to different organizations, or the MCP is connected to a live organization while they are building, say so.
 
 What comes next depends on the project:
 
@@ -71,6 +71,8 @@ Pick the first case that applies:
   It uses a key already in the environment, otherwise the person's Commet CLI session, otherwise it creates a new Commet organization with no account and writes its sandbox key. Read its JSON: it names the environment file it wrote and, when it created an organization, the claim link. Do not ask the person whether they have an account first.
 
   If it fails with `organization_required`, the CLI session has several sandbox organizations and its message lists their slugs. Show the person that list, ask which one to use, and rerun `npx commet@latest init --org <slug> --output agent`. When nobody can answer, stop and report the list.
+
+  If it fails with `http_401`, the person's CLI session expired. Ask them to run `npx commet@latest logout` and then `npx commet@latest login`, and rerun `init`. When nobody can answer, stop and report it.
 - **No key and no Node** (no `npx` on the machine). Create the same organization with the API:
 
   ```bash
@@ -125,7 +127,7 @@ Usage, credits and balance are separate ways for a plan to consume; one plan use
 
 If something in their pricing cannot be expressed in Commet, say exactly what and ask how to handle it. Never approximate it silently.
 
-**Create it** in the sandbox through the public API with the key in the environment, using the operations named in the installed documentation (or the Commet MCP tools when the Commet MCP is connected; they are the same operations). Create the features first. Then, for each plan: create the plan with its consumption model, attach each feature to the plan, then add its prices. Plan creation takes no prices or features, and every one of these API edits publishes a new plan version at once; with no subscribers yet that is harmless. Do not try to put features in a plan draft: an API draft only takes prices, countries and credit or balance rules, and drops anything else without an error. Do not use `commet.config.ts` or `commet push` for a first setup.
+**Create it** in the sandbox through the public API with the key in the environment, using the operations named in the installed documentation (or the Commet MCP tools when the MCP is connected to that same sandbox with full access; they are the same operations). Create the features first. Then, for each plan: create the plan with its consumption model, attach each feature to the plan, then add its prices. Plan creation takes no prices or features, and every one of these API edits publishes a new plan version at once; with no subscribers yet that is harmless. Do not try to put features in a plan draft: an API draft only takes prices, countries and credit or balance rules, and drops anything else without an error. Do not use `commet.config.ts` or `commet push` for a first setup.
 
 ## 6. Wire the first checkout
 

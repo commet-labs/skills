@@ -87,7 +87,7 @@ npx skills add commet-labs/skills --skill commet-setup
 | `explain-error` | Explains a Commet error: what it means, why it happened and the code that handles it |
 | `test-cards` | Shows the sandbox test cards, for the scenario you name or the common ones |
 
-Claude Code, Copilot CLI, Gemini CLI and Grok Build run them as `/commet:setup`, `/commet:doctor`, `/commet:explain-error` and `/commet:test-cards`. Each command is also a skill, so in a client without commands, such as Codex, ask for `commet-setup` or `commet-doctor`.
+Claude Code, Copilot CLI, Gemini CLI and Grok Build run them as `/commet:setup`, `/commet:doctor`, `/commet:explain-error` and `/commet:test-cards`. Each command is also a skill: in any other client, ask for it by name, such as `commet-setup` or `commet-doctor`.
 
 ## Skills
 
@@ -112,12 +112,14 @@ Claude Code, Copilot CLI, Gemini CLI and Grok Build run them as `/commet:setup`,
 
 Installing the plugin runs nothing: it has no hooks and no background processes. `scripts/` holds a check for the maintainers of this repository, and the plugin never runs it. When you use the plugin:
 
-- **MCP server.** Your client connects to `https://commet.co/mcp`. You sign in to Commet in the browser and choose the organization for the connection, and the agent can then read and change billing data in that organization. The configuration for each client, except Codex and Copilot, sends a `commet-client-info` header with the plugin's version and the client's name. Commet records the tool calls, with their arguments, their results and the short reason the agent gives for each one. If you connected to `https://commet.co/mcp/v2`, which is deprecated, sign in again after you update the plugin.
+- **MCP server.** Your client connects to `https://commet.co/mcp`. You sign in to Commet in the browser and choose the organization and the access: read only, which is preselected, or full access, which lets the agent change billing data. Most clients also send a `commet-client-info` header with the plugin's version and the client's name. If you connected to `https://commet.co/mcp/v2`, which is deprecated, sign in again after you update the plugin.
+- **Records of MCP calls.** Commet records each tool call with your name and email, its arguments, its result and the short reason the agent gives for it.
+- **Reports to Commet.** When something in Commet fails or is missing, the agent can report it to the Commet team on its own, through the `submit_feedback` tool of the MCP server. The report contains the problem, your organization and your email. To prevent these reports, block that tool in your client.
 - **Commet CLI.** The skills run the CLI your project has installed, or download it from npm with `npx commet@latest`. The CLI reports usage to Commet; set `COMMET_TELEMETRY_DISABLED=1` to turn that off. `commet doctor`, the diagnosis, runs locally and sends nothing.
 - **Documentation.** The skills read it from your installed SDK, or from `https://commet.co/docs`.
-- **First setup.** `commet-setup` installs the Commet SDK with your package manager. If you have no credentials, it creates a Commet organization with your project's name and writes its sandbox key to your environment file. It asks you to approve the pricing before it creates any plan.
+- **First setup.** `commet-setup` installs the Commet SDK with your package manager and writes a sandbox key to your environment file. If you are signed in to the Commet CLI, it creates that key in your sandbox organization; if you are not, it creates a Commet organization with your project's name. It asks you to approve the pricing before it creates any plan. In a run with nobody to answer, it creates the plans it read from your project, in the sandbox.
 
-Before any change in Commet, the skills require the exact organization and its `sandbox` or `live` mode. The four commands never change anything in live mode.
+Before any change in Commet, the skills require the exact organization and its `sandbox` or `live` mode. The four commands tell the agent never to change anything in live mode.
 
 ## Links
 

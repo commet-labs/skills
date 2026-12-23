@@ -40,7 +40,7 @@ commet doctor --output agent
 
 Parse the JSON even when the command exits non-zero. Use its `status`, `apiVersion`, check `code`, `evidence`, `impact`, and `action`; never inspect or print secret values. Resolve failed package, documentation, compatibility, API-version, or project-context checks before relying on the integration.
 
-If a Node package is installed but the CLI is not, report that doctor evidence is unavailable and continue with the installed package documentation. Do not install or execute a package implicitly. When the user asks to add the CLI, resolve its compatible installation from the installed documentation first.
+If a Node package is installed but the CLI is not, report that doctor evidence is unavailable and continue with the installed package documentation. Do not install or execute a package implicitly; when the user asks for a diagnosis, use the `commet-doctor` skill, which runs the published CLI. When the user asks to add the CLI, resolve its compatible installation from the installed documentation first.
 
 Do not run `commet agents setup` merely because doctor reports stale rules. It writes to the repository and requires an explicit user request.
 

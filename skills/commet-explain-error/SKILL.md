@@ -29,7 +29,7 @@ If no source has the error, say that it is not in Commet's documentation. Do not
 
 ## 3. Find the cause
 
-In a project, find the call that failed and compare what it sends with that operation in the installed documentation. Say which of the possible causes it is and what proves it, with the file and line. In a Node project, run `commet doctor --output agent` when the error is about credentials, packages or versions.
+In a project, find the call that failed and compare what it sends with that operation in the installed documentation. Say which of the possible causes it is and what proves it, with the file and line. When the error is about credentials, packages or versions in a Node project, run `commet doctor --output agent` the way step 2 of the `commet-doctor` skill does.
 
 When the answer depends on what exists in Commet, such as a plan code or the status of a subscription, read it with the MCP or the CLI, only in the organization the project uses and saying whether it is `sandbox` or `live`. Reading is enough to explain an error: do not repeat the failed call to see it again if it creates, charges or changes something.
 
@@ -46,4 +46,4 @@ Keep it short, in this order:
 - **The code that handles it**, in the project's language and style, with the exception type and fields of the installed SDK. Handle this `code` with what the product should do in that case, and let every other error through. Without a project, ask for the language if it is not clear from the error.
 - **The link** to its documentation.
 
-Change the code only when the person asked for the fix. When the documentation does not explain what they see, point them to `https://commet.co/docs/support` and tell them to include the request ID.
+Change the code only when the person asked for the fix. Change something in Commet, such as creating a missing plan, only in a `sandbox` organization and once the person approves that change. Never create, change or delete anything in a `live` organization here, even when the person asks for it: give them the exact change to make in the Commet dashboard. When the documentation does not explain what they see, point them to `https://commet.co/docs/support` and tell them to include the request ID.

@@ -36,6 +36,7 @@ Distribution repo for the Commet plugin: the skills, four commands and the MCP c
 - Skills exist only in `skills/`. A command holds no instructions: it names its skill and passes on what the person wrote.
 - The plugin has no hooks, agents or local servers.
 - `.claude/CLAUDE.md` imports this file. Anthropic's validator warns about a `CLAUDE.md` in the plugin root and about symbolic links.
+- The four commands never change a live organization. The README says so, and each of their skills that can change something in Commet carries that rule.
 - The README tells people everything the plugin runs, sends and fetches. Update that section in the same change that alters any of it.
 - Neither the manifests nor the README name prices or say that Commet is free.
 - Anthropic's directory holds a plugin for review when a bundled image's path appears outside the manifests and Markdown image syntax.

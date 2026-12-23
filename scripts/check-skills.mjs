@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skillsRoot = join(repositoryRoot, "skills");
@@ -91,37 +92,73 @@ for (const path of pluginManifestPaths) {
   }
 }
 
+const marketplacePath = ".claude-plugin/marketplace.json";
+const marketplace = readJson(marketplacePath);
+assert(
+  marketplace.name === "commet-skills" &&
+    marketplace.plugins.map(({ name }) => name).join() === "commet" &&
+    plugin.name === "commet",
+  "People install commet@commet-skills, so neither name can change",
+);
+assert(
+  isDeepStrictEqual(
+    readJson(".codex-plugin/plugin.json").interface,
+    plugin.extensions["com.openai"].interface,
+  ),
+  ".codex-plugin/plugin.json shows a different listing than plugin.json",
+);
+for (const path of ["README.md", marketplacePath, ...pluginManifestPaths]) {
+  assert(
+    !/\bfree\b|\$\s?\d|\bUSD\b/i.test(readText(path)),
+    `${path} names a price or says free`,
+  );
+}
+
+const mcpAddress = "https://commet.co/mcp";
 const mcpConfigurations = [
-  { path: "mcp/claude.json", addressField: "url", client: "claude" },
-  { path: "mcp/codex.json", addressField: "url", client: "codex" },
-  { path: "mcp/cursor.json", addressField: "url", client: "cursor" },
-  { path: ".mcp.json", addressField: "url", client: "grok-build" },
+  {
+    path: "mcp/claude.json",
+    transport: { type: "http", url: mcpAddress },
+    client: "claude",
+  },
+  {
+    path: "mcp/codex.json",
+    transport: { type: "http", url: mcpAddress },
+    client: "codex",
+  },
+  {
+    path: "mcp/cursor.json",
+    transport: { type: "http", url: mcpAddress },
+    client: "cursor",
+  },
+  {
+    path: ".mcp.json",
+    transport: { type: "http", url: mcpAddress },
+    client: "grok-build",
+  },
   {
     path: "mcp_config.json",
-    addressField: "serverUrl",
+    transport: { serverUrl: mcpAddress },
     client: "antigravity",
   },
   {
     path: "gemini-extension.json",
-    addressField: "httpUrl",
+    transport: { httpUrl: mcpAddress },
     client: "gemini-cli",
   },
-  { path: "mcp.json", addressField: "url", client: null },
+  {
+    path: "mcp.json",
+    transport: { type: "streamable-http", url: mcpAddress },
+    client: null,
+  },
 ];
-for (const { path, addressField, client } of mcpConfigurations) {
-  const { mcpServers } = readJson(path);
+for (const { path, transport, client } of mcpConfigurations) {
+  const server = client
+    ? { ...transport, headers: clientInfoHeadersOf(client) }
+    : transport;
   assert(
-    Object.keys(mcpServers).join() === "commet",
-    `${path} must declare only the commet server`,
-  );
-  assert(
-    mcpServers.commet[addressField] === "https://commet.co/mcp",
-    `${path} does not connect to https://commet.co/mcp`,
-  );
-  assert(
-    mcpServers.commet.headers?.["commet-client-info"] ===
-      clientInfoHeaderOf(client),
-    `${path} must declare ${client ?? "no client"} in commet-client-info`,
+    isDeepStrictEqual(readJson(path).mcpServers, { commet: server }),
+    `${path} must declare only this server: ${JSON.stringify(server)}`,
   );
 }
 
@@ -197,13 +234,14 @@ function pathsReferencedBy(manifest) {
   );
 }
 
-function clientInfoHeaderOf(client) {
-  if (client === null) return undefined;
-  return JSON.stringify({
-    sdk: "commet-plugin",
-    sdk_version: plugin.version,
-    runtime: client,
-  });
+function clientInfoHeadersOf(client) {
+  return {
+    "commet-client-info": JSON.stringify({
+      sdk: "commet-plugin",
+      sdk_version: plugin.version,
+      runtime: client,
+    }),
+  };
 }
 
 function parseCommand(command, commandName) {

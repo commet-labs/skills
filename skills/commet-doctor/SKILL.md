@@ -11,7 +11,7 @@ When the person names a symptom ("webhooks do not arrive", "usage is not billed"
 
 ## No project or no terminal
 
-In a client that cannot read the project's files or run commands, such as a chat, say that the diagnosis needs the project and that here you can only check the connection to Commet. Do step 4, report it and stop.
+In a client that cannot read the project's files or run commands, such as a chat, say that the diagnosis needs the project and that here you can only check the connection to Commet. Call `get_current_organization` as step 4 says, report the connection and stop there, even when the person names a symptom: without the project, any cause would be a guess. If they have the error itself, offer the `commet-explain-error` skill, which works without a project.
 
 ## 1. Find the integration
 
@@ -59,4 +59,4 @@ Open with the result in one sentence. Then one entry per problem, the most serio
 
 Ask which fixes to apply. If the person already asked you to fix what you find, apply the fixes to the code, then repeat the checks that failed and run the project's typecheck and tests.
 
-A fix that changes something in Commet (a plan, a price, a webhook endpoint, a subscription) needs the exact organization, its `sandbox` or `live` mode and the person's explicit approval of that change. Never make a live change as part of a diagnosis.
+A fix that changes something in Commet (a plan, a price, a webhook endpoint, a subscription) is only for a `sandbox` organization: name the organization and the change, and make it once the person approves it. A new webhook endpoint returns its signing secret only once: write it to the project's environment file, asking first when the variable already has a value, and never show it. Never create, change or delete anything in a `live` organization here, even when the person asks for it or approves it. Give them the exact change to make in the Commet dashboard.
