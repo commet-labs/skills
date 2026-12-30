@@ -30,7 +30,7 @@ Current eligibility excludes customers with an `active`, `past_due`, or `paused`
 
 ## Plan and interval changes
 
-Normal portal changes require both plans to belong to the same plan group. Classification is not based on comparing prices:
+Portal and dashboard changes require both plans to belong to the same plan group, and so does an API change that does not choose when it applies. For those, classification is not based on comparing prices:
 
 - an interval upgrade is immediate;
 - an interval downgrade is scheduled;
@@ -39,9 +39,13 @@ Normal portal changes require both plans to belong to the same plan group. Class
 - other valid changes are immediate;
 - free-to-free is immediate and creates no charge.
 
+An API change between paid plans can choose when it applies, now or at the end of the period. It then accepts any paid plan of the organization, inside or outside the subscription's group, and the group order and interval direction stop deciding. Both timings are refused at once when the new plan does not fit the customer's seats. A change from a free plan is never scheduled, and a change to a free plan never applies now. Without a choice, a scheduled change that does not fit the seats is accepted with a warning and dropped at renewal if it still does not fit.
+
+The preview of a change that chooses now includes the current plan's extra usage and the new plan's extra seats; without a choice the estimate leaves both out. A scheduled change charges at renewal the new plan's full price plus the extra usage of the period that ends, at the terms of the plan it leaves.
+
 Immediate paid changes restart the billing period. Commet credits the unused portion of the old effective plan price, charges the full new plan price, applies available customer credits, keeps or ends the prior Offer as described above, resets the new plan allocation, and records a new feature snapshot. Unused proration credit beyond the new charge, and unused prepaid periods, become customer credit.
 
-Scheduled changes take effect at trial end or current-period end. A scheduled change can be revoked before it applies (`revokeScheduledPlanChange`; in the portal, Keep current plan).
+Scheduled changes take effect at trial end or current-period end. A scheduled change can be revoked before it applies (`revokeScheduledPlanChange`; in the portal, Keep current plan, which is hidden when the change goes to a plan outside the group).
 
 A change to another plan lands on that plan's current version and drops a pending version move without a version event. The destination must sell the subscription's currency in its country; otherwise the change is refused and the portal does not offer that plan. An interval change on the same plan keeps the subscription's version when that version sells the interval in its currency and country, and otherwise lands on the plan's current version.
 
@@ -51,7 +55,7 @@ A move to another version of the same plan is not a plan change: it does not pro
 
 When the plan's group has a default plan, canceling a paid subscription moves it to that plan instead of ending it: at once with `immediate`, otherwise at the end of the period or trial as a scheduled plan change that uncancel reverts. The move sends plan-change events with the reason as the cancel reason, never the cancellation event, and it applies to the API, the dashboard, and the customer portal alike. Canceling the default plan itself ends the subscription. The rest of this section describes a subscription that actually ends.
 
-Cancellation can be immediate or scheduled. Free, `pending_payment`, `past_due`, and `paused` subscriptions cancel immediately; one-time subscriptions are not cancelable. A scheduled trial cancellation ends at trial end without converting to paid or charging. A scheduled paid cancellation ends at the current paid period boundary, extended only through contiguous accepted free phases (a zero fixed price); later paid Offer phases do not extend it. Canceling a past-due subscription stops dunning and voids unpaid invoices. A subscription that ends with a version move pending ends on its version and drops the move.
+Cancellation can be immediate or scheduled. Free, `pending_payment`, `past_due`, and `paused` subscriptions cancel immediately; one-time subscriptions are not cancelable. A scheduled trial cancellation ends at trial end without converting to paid or charging. An immediate cancellation also ends a subscription already scheduled to cancel, and keeps the stored reason unless a new one is sent. A scheduled paid cancellation ends at the current paid period boundary, extended only through contiguous accepted free phases (a zero fixed price); later paid Offer phases do not extend it. Canceling a past-due subscription stops dunning and voids unpaid invoices. A subscription that ends with a version move pending ends on its version and drops the move.
 
 A full or partial refund does not change the subscription. Cancel it separately when access should end.
 
