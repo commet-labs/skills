@@ -1,8 +1,8 @@
 {
   "name": "commet",
   "displayName": "Commet",
-  "description": "Skills and MCP server for the Commet billing platform \u2014 subscriptions, usage tracking, seats, feature gating, AI token billing, webhooks, and billing business rules.",
-  "version": "1.0.5",
+  "version": "1.1.0",
+  "description": "Skills, commands and MCP server for Commet billing: subscriptions, usage, seats, credits, AI token billing and webhooks.",
   "author": {
     "name": "Commet",
     "url": "https://commet.co"
@@ -18,5 +18,7 @@
     "seats",
     "saas",
     "merchant-of-record"
-  ]
+  ],
+  "logo": "assets/icon.png",
+  "mcpServers": "./mcp/cursor.json"
 }

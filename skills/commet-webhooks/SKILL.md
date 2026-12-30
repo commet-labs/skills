@@ -34,7 +34,7 @@ Editing and testing the local handler is local work. Registering an endpoint, se
 
 Before a remote effect, state the exact organization and `sandbox` or `live` mode. Use a passing `PROJECT_CONTEXT_VALID` doctor check in Node projects; otherwise require explicit project or user context. Do not send or replay live events without explicit authorization.
 
-Never log webhook secrets, signatures, authorization headers, or complete payloads containing customer data.
+Never log or show webhook secrets, signatures, authorization headers, or complete payloads containing customer data.
 
 ## Verify
 

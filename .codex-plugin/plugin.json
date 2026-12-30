@@ -1,10 +1,7 @@
 {
   "name": "commet",
-  "displayName": "Commet",
-  "description": "Skills and MCP server for the Commet billing platform \u2014 subscriptions, usage tracking, seats, feature gating, AI token billing, webhooks, and billing business rules.",
-  "version": "1.0.5",
-  "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "version": "1.1.0",
+  "description": "Skills, commands and MCP server for Commet billing: subscriptions, usage, seats, credits, AI token billing and webhooks.",
   "author": {
     "name": "Commet",
     "url": "https://commet.co"
@@ -20,5 +17,30 @@
     "seats",
     "saas",
     "merchant-of-record"
-  ]
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp/codex.json",
+  "interface": {
+    "displayName": "Commet",
+    "shortDescription": "Billing for SaaS & AI products",
+    "longDescription": "Commet measures what your customers use and charges them for it: subscriptions, usage, seats, credits, balance and AI tokens. This plugin is for developers who are adding billing to a SaaS or AI product, or maintaining it. Its skills cover first-time setup, SDK integration in Node, Python, Go, Java and PHP, billing behavior, webhooks and AI token billing, and they read the documentation of the SDK version you have installed. Four of them are ready-made tasks: check your setup, diagnose an integration, explain an error and show the sandbox test cards. The Commet MCP server works on the organization you choose when you sign in. Choose a sandbox organization while you build, because changes in a live organization affect real customers.",
+    "developerName": "Commet",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://commet.co",
+    "supportURL": "https://commet.co/docs/support",
+    "privacyPolicyURL": "https://commet.co/privacy",
+    "termsOfServiceURL": "https://commet.co/terms",
+    "defaultPrompt": [
+      "Add subscription billing to this app with Commet",
+      "Track usage for this feature and bill it with Commet",
+      "Explain this Commet error and fix my integration"
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "onboardingSkill": "./skills/commet-setup/SKILL.md"
 }

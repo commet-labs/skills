@@ -1,5 +1,6 @@
 /node_modules
 package-lock.json
-.claude
+.claude/*
+!.claude/CLAUDE.md
 *-workspace/
 .DS_Store

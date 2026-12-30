@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "commet": {
+      "type": "http",
+      "url": "https://commet.co/mcp",
+      "headers": {
+        "commet-client-info": "{\"sdk\":\"commet-plugin\",\"sdk_version\":\"1.1.0\",\"runtime\":\"claude\"}"
+      }
+    }
+  }
+}

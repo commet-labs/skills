@@ -1,6 +1,6 @@
 ---
 name: commet-setup
-description: First-time Commet setup. Get sandbox credentials with or without a Commet account, turn the person's pricing into Commet plans once they approve it, wire the first checkout with the installed SDK and verify it in sandbox. Use when the person pastes the Commet setup prompt (commet.co/SKILL.md), asks to add Commet, billing, subscriptions, usage-based pricing or a checkout to a project, or starts a new project with Commet. If the project already integrates Commet, use the `commet` skill instead.
+description: First-time Commet setup, and the check of what is connected and what is missing. Get sandbox credentials with or without a Commet account, turn the person's pricing into Commet plans once they approve it, wire the first checkout with the installed SDK and verify it in sandbox. Use when the person runs the setup command, asks whether Commet is connected or what is missing, pastes the Commet setup prompt (commet.co/SKILL.md), asks to add Commet, billing, subscriptions, usage-based pricing or a checkout to a project, or starts a new project with Commet. For a setup check, use this skill even if the project already integrates Commet.
 ---
 
 # Commet setup
@@ -13,8 +13,8 @@ Commet is plan-first: a customer subscribes to a plan, and the plan says what th
 
 These hold for the whole run.
 
-- **Sandbox only.** Never create, change or charge anything in live, never ask for a live key, and never write one into the project.
-- **Never show a key.** API keys go into the project's environment file and nowhere else: not in your messages, commands, logs, commits or code.
+- **Sandbox only.** Never create, change or charge anything in live, even with explicit approval or when switching skills. Explain how to make the change in the dashboard. Never ask for a live key or write one into the project.
+- **Never show a key.** Keep API keys and webhook secrets out of messages, commands, logs, commits and code. Never create a key or webhook endpoint through MCP. Use the credential flow in step 3 for a first setup.
 - **Never invent a price.** Prices come from the project or from the person.
 - **One confirmation.** Before creating plans, show the person the pricing you understood and wait for an OK. Decide everything else yourself.
 - **Do not replace billing that already exists** without the person's approval.
@@ -22,6 +22,28 @@ These hold for the whole run.
 - **Nobody answering.** In a run without a person (a script, CI, an evaluation), take the default this skill names, keep going, and list each default you took in your final message.
 
 Talk to the person in their language, in plain words. They care about what their customers will pay, not about Commet's internals.
+
+## Where to start
+
+- The person ran the `setup` command, or asks whether Commet is connected or what is missing: start with "Check what is connected".
+- The person pasted the setup prompt, or asked to add Commet or billing: go straight to step 1.
+
+## Check what is connected
+
+This is a read-only check, even when the person also approves a change. Treat extra text as context for the checks. Do not switch skills, change files, create anything or run the first setup in this turn.
+
+**No project or no terminal.** If you cannot read the project or run commands, do step 1 only. Tell the person which organization and mode are connected, or how to connect. Explain that the other checks need a project and terminal, then end the turn. Do not call any other tool, even to investigate a symptom or send feedback.
+
+1. **The Commet MCP.** Call `get_current_organization`. It answers with the organization of the connection and whether it is `sandbox` or `live`. If the tool is missing or asks to sign in, the MCP is not connected.
+2. **The CLI session.** From the project root, run `npx commet@latest orgs --output agent`. A list of organizations means that the session works, `auth_required` that there is none, and `http_401` with "Session expired" that it has to be renewed. If `COMMET_API_KEY` is set in the shell, the CLI uses that key and `orgs` always answers `http_401`: say that the session could not be checked, and do not ask the person to sign in. `.commet/config.json`, when it exists, names the organization the project is linked to.
+3. **The diagnosis.** In a Node project, run `npx commet@latest doctor --output agent` (step 4 explains how to read it). In another language, check that the Commet SDK is installed with its documentation and that the environment defines `COMMET_API_KEY`, without printing it.
+
+Tell the person the state of each one in a line, with the organization and its mode. Then list only what is missing, each with the one step that fixes it, such as signing in to the MCP from their client or running `npx commet@latest login`. Renewing an expired session takes `npx commet@latest logout` and then `npx commet@latest login`, because `login` alone keeps the old one. If two of them point to different organizations, or the MCP is connected to a live organization while they are building, say so.
+
+End the check here. Offer the next step for a separate request:
+
+- **It does not use Commet yet.** Offer to run the first setup, starting at step 1 if they accept in a later message. When nobody can answer, stop after the list. A first checkout needs neither the MCP nor a CLI session: step 3 gets the credentials.
+- **It already uses Commet.** Stop here. The `commet-doctor` skill reviews the integration and proposes the fixes.
 
 ## 1. Check the project (no questions yet)
 
@@ -49,6 +71,8 @@ Pick the first case that applies:
   It uses a key already in the environment, otherwise the person's Commet CLI session, otherwise it creates a new Commet organization with no account and writes its sandbox key. Read its JSON: it names the environment file it wrote and, when it created an organization, the claim link. Do not ask the person whether they have an account first.
 
   If it fails with `organization_required`, the CLI session has several sandbox organizations and its message lists their slugs. Show the person that list, ask which one to use, and rerun `npx commet@latest init --org <slug> --output agent`. When nobody can answer, stop and report the list.
+
+  If it fails with `http_401`, the person's CLI session expired. Ask them to run `npx commet@latest logout` and then `npx commet@latest login`, and rerun `init`. When nobody can answer, stop and report it.
 - **No key and no Node** (no `npx` on the machine). Create the same organization with the API:
 
   ```bash
@@ -103,7 +127,7 @@ Usage, credits and balance are separate ways for a plan to consume; one plan use
 
 If something in their pricing cannot be expressed in Commet, say exactly what and ask how to handle it. Never approximate it silently.
 
-**Create it** in the sandbox through the public API with the key in the environment, using the operations named in the installed documentation (or the Commet MCP tools when the Commet MCP is connected; they are the same operations). Create the features first. Then, for each plan: create the plan with its consumption model, attach each feature to the plan, then add its prices. Plan creation takes no prices or features, and every one of these API edits publishes a new plan version at once; with no subscribers yet that is harmless. Do not try to put features in a plan draft: an API draft only takes prices, countries and credit or balance rules, and drops anything else without an error. Do not use `commet.config.ts` or `commet push` for a first setup.
+**Create it** in the sandbox through the public API with the key in the environment, using the operations named in the installed documentation (or the Commet MCP tools when the MCP is connected to that same sandbox with full access; they are the same operations). Create the features first. Then, for each plan: create the plan with its consumption model, attach each feature to the plan, then add its prices. Plan creation takes no prices or features, and every one of these API edits publishes a new plan version at once; with no subscribers yet that is harmless. Do not try to put features in a plan draft: an API draft only takes prices, countries and credit or balance rules, and drops anything else without an error. Do not use `commet.config.ts` or `commet push` for a first setup.
 
 ## 6. Wire the first checkout
 
@@ -126,7 +150,7 @@ Keep the key on the server. Webhooks are optional for a first checkout; mention 
 End with a short message in the person's language:
 
 - what you changed (files) and the plans you created;
-- the sandbox checkout URL and how to pay it: card `4242 4242 4242 4242`, any future expiry such as `12/34`, CVC `123` (or, when the plan needs no payment, the subscription it created and its status);
+- the sandbox checkout URL and the successful test card, expiry and CVC from the [sandbox testing guide](https://commet.co/docs/testing-sandbox#test-data), or the subscription and its status when the plan needs no payment;
 - when `init` or the provisioning call created the organization, the claim link: they open it, sign in or sign up, and the organization becomes theirs (the link expires; `npx commet@latest init` prints a fresh one). Never open or claim it yourself;
 - every default you took because nobody answered;
 - what comes next: connecting the Commet MCP, webhooks, and going live from the dashboard when they are ready.
